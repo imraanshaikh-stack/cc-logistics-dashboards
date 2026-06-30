@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Global Logistics Costs — Comfort Click</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --navy:#0F172A;--navy2:#1E293B;--navy3:#334155;
+  --bg:#F8F7F4;--sf:#FFFFFF;
+  --bd:#E8E4DC;--bd2:#F0EDE6;
+  --tx:#0F172A;--tx2:#1E293B;--mu:#64748B;--mu2:#94A3B8;
+  --ac:#059669;--ac2:#ECFDF5;--ac3:#A7F3D0;
+  --gn:#059669;--gn2:#ECFDF5;--gn3:#A7F3D0;
+  --am:#D97706;--am2:#FFFBEB;--am3:#FDE68A;
+  --rd:#DC2626;--rd2:#FEF2F2;--rd3:#FECACA;
+  --bl:#2563EB;--bl2:#EFF6FF;--bl3:#BFDBFE;
+  --cy:#0891B2;--pu:#7C3AED;
+  --ff:'Inter',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);min-height:100vh}
+
+/* HEADER */
+.hdr{background:var(--navy);padding:0 32px;display:flex;align-items:stretch;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.hdr-l{display:flex;align-items:center;gap:16px;padding:14px 0}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.brand-col{display:flex;flex-direction:column;gap:1px}
+.brand-sm{font-size:9px;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.15em;text-transform:uppercase;font-family:var(--fm)}
+.brand-lg{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.03em}
+.brand-lg em{color:var(--ac);font-style:normal}
+.hdr-divider{width:1px;background:rgba(255,255,255,.08);height:28px;margin:0 4px}
+.hdr-r{display:flex;align-items:center;gap:10px;padding:14px 0}
+.month-wrap{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:3px}
+.m-btn{font-size:11px;font-family:var(--fm);font-weight:600;padding:5px 13px;border-radius:6px;border:none;background:transparent;color:rgba(255,255,255,.3);cursor:pointer;transition:all .15s}
+.m-btn:hover{color:rgba(255,255,255,.7)}
+.m-btn.on{background:var(--ac);color:#fff}
+.hdr-date{font-size:10px;font-family:var(--fm);color:rgba(255,255,255,.2)}
+.upload-btn{display:flex;align-items:center;gap:6px;font-size:11px;font-family:var(--fm);padding:8px 18px;border-radius:8px;background:var(--ac);color:#fff;border:none;cursor:pointer;font-weight:700;transition:all .15s}
+.upload-btn:hover{background:#047857;transform:translateY(-1px)}
+
+/* KPI STRIP (dark) */
+.kpi-strip{background:var(--navy2);display:grid;gap:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.kc{padding:18px 24px;border-right:1px solid rgba(255,255,255,.06);transition:background .15s}
+.kc:last-child{border-right:none}
+.kc:hover{background:rgba(255,255,255,.03)}
+.kc-lbl{font-size:9px;font-weight:700;font-family:var(--fm);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:8px}
+.kc-val{font-size:34px;font-weight:800;letter-spacing:-.06em;line-height:1;margin-bottom:6px;color:#fff}
+.kc-sub{font-size:11px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kc-pill{font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:4px;font-weight:700}
+
+/* NAV TABS (top) */
+.nav-tabs{background:var(--sf);border-bottom:2px solid var(--bd);padding:0 32px;display:flex;overflow-x:auto}
+.ntab{display:flex;align-items:center;gap:7px;padding:14px 20px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--tx2);transition:all .15s;white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:-.01em}
+.ntab:hover{color:var(--tx);background:var(--bd2)}
+.ntab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.ntab-count{font-size:10px;font-family:var(--fm);font-weight:600;padding:2px 7px;border-radius:10px;background:var(--bd2);color:var(--tx)}
+.ntab.on .ntab-count{background:var(--ac2);color:var(--ac)}
+.ntab-div{width:1px;background:var(--bd);margin:10px 6px;flex-shrink:0}
+
+/* PANEL */
+.panel{display:none}
+.panel.on{display:block}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px 32px 0}
+.krc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px 22px;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.krc-lbl{font-size:10px;font-weight:700;font-family:var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.krc-val{font-size:32px;font-weight:800;letter-spacing:-.05em;margin-bottom:5px;line-height:1}
+.krc-target{font-size:11px;color:var(--tx2);margin-bottom:8px}
+.krc-pill{font-size:10px;font-family:var(--fm);padding:3px 10px;border-radius:5px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+
+/* STATUS BAR */
+.sbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 32px;padding:12px 18px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.slbl{font-size:9px;font-weight:700;font-family:var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--tx);margin-right:6px}
+.schip{display:flex;align-items:center;gap:5px;font-size:11px;font-family:var(--fm);padding:4px 12px;border-radius:20px;border:1px solid;font-weight:700}
+
+/* PIPELINE STRIP */
+.pipeline{display:grid;gap:10px;margin:0 32px 16px}
+.pip-cell{text-align:center;padding:12px 8px;border-radius:10px;border:1px solid var(--bd);background:var(--sf)}
+.pip-val{font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1;font-family:var(--fm)}
+.pip-lbl{font-size:9px;font-weight:700;font-family:var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--tx);margin-top:5px}
+
+/* SEARCH */
+.content{padding:0 32px 60px}
+.search-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.search-wrap{position:relative;flex:0 0 320px}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:16px;pointer-events:none}
+.fsrch{width:100%;padding:10px 12px 10px 36px;background:var(--sf);border:1.5px solid var(--bd);border-radius:10px;font-family:var(--fm);font-size:11px;color:var(--tx);outline:none;transition:all .15s}
+.fsrch:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(5,150,105,.1)}
+.fcnt{font-size:11px;font-family:var(--fm);color:var(--tx);font-weight:500}
+
+/* TABLE */
+.twrap{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;overflow-x:auto;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bd2)}
+th{padding:12px 14px;text-align:left;font-size:9px;font-family:var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--tx);font-weight:700;border-bottom:1.5px solid var(--bd);white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:12px 14px;border-bottom:1px solid var(--bd2);font-size:12px;vertical-align:middle;color:var(--tx)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFAF8}
+.ref{font-weight:700;color:var(--ac);font-family:var(--fm);font-size:11px}
+.mono{font-family:var(--fm);font-size:11px;color:var(--tx)}
+.fw{font-weight:700;color:var(--tx)}
+.sbadge{font-size:10px;font-family:var(--fm);padding:3px 10px;border-radius:20px;font-weight:700;border:1px solid;white-space:nowrap}
+.obadge{font-size:10px;font-family:var(--fm);padding:2px 9px;border-radius:5px;font-weight:600;white-space:nowrap}
+.tbadge{font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:5px;background:var(--bd2);border:1px solid var(--bd);color:var(--tx);font-weight:600}
+.sla-ok{color:var(--gn);font-weight:800;font-size:14px}
+.sla-bad{color:var(--rd);font-weight:800;font-size:14px}
+.sla-na{color:var(--tx2);font-size:12px}
+.td-fast{color:var(--gn);font-weight:700;font-family:var(--fm)}
+.td-mid{color:var(--am);font-weight:700;font-family:var(--fm)}
+.td-slow{color:var(--rd);font-weight:700;font-family:var(--fm)}
+.disc-bad{color:var(--rd);font-weight:700;font-family:var(--fm)}
+.disc-ok{color:var(--tx);font-family:var(--fm)}
+
+/* PAGER */
+.pager{display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid var(--bd);background:var(--bd2);font-family:var(--fm);font-size:11px;color:var(--tx);border-radius:0 0 14px 14px}
+.pager button{background:var(--sf);border:1.5px solid var(--bd);color:var(--tx);padding:6px 16px;border-radius:8px;cursor:pointer;font-family:var(--fm);font-size:11px;font-weight:600;transition:all .12s}
+.pager button:hover{border-color:var(--ac);color:var(--ac)}
+.pager button:disabled{opacity:.3;cursor:default}
+.empty{text-align:center;padding:52px;color:var(--tx2);font-size:12px;font-family:var(--fm)}
+
+/* BOX CARD */
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:14px}
+.box-head{padding:14px 20px;border-bottom:1px solid var(--bd);background:var(--bd2);display:flex;align-items:center;justify-content:space-between}
+.box-title{font-size:13px;font-weight:700;color:var(--tx)}
+.box-sub{font-size:10px;font-family:var(--fm);color:var(--tx2)}
+
+.kpi-strip{grid-template-columns:repeat(4,1fr)}
+
+/* PARTNER CARDS */
+.pc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .18s;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.pc:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-2px)}
+.pc-accent{height:4px}
+.pc-body{padding:16px 18px}
+.pc-row1{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.pc-name{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.pc-group{font-size:9px;font-family:var(--fm);color:var(--tx2);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;font-weight:600}
+.pc-cpo{font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1;text-align:right;font-family:var(--fm)}
+.pc-cpo-lbl{font-size:9px;font-family:var(--fm);color:var(--tx2);margin-top:2px;text-align:right;font-weight:600}
+.pc-cpo-delta{font-size:10px;font-family:var(--fm);font-weight:700;margin-top:3px;text-align:right}
+.pc-total{font-size:16px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px;font-family:var(--fm)}
+.pc-orders{font-size:10px;font-family:var(--fm);color:var(--tx2);font-weight:600}
+.pc-bar-wrap{margin-top:10px}
+.pc-bar-lbl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:10px;font-family:var(--fm);color:var(--tx);font-weight:600}
+.pc-bar{height:5px;background:var(--bd);border-radius:3px;overflow:hidden}
+.pc-pf{height:100%;border-radius:3px}
+.pc-lines{margin-top:10px;border-top:1px solid var(--bd2);padding-top:8px}
+.pc-line{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;font-family:var(--fm)}
+.pc-line-lbl{color:var(--tx2);font-weight:500}
+.pc-line-val{font-weight:700;color:var(--tx)}
+
+/* ESTIMATOR */
+.est-inputs-wrap{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);position:sticky;top:70px}
+.est-head{padding:14px 20px;border-bottom:1px solid var(--bd);background:var(--bd2)}
+.est-title{font-size:13px;font-weight:700;color:var(--tx)}
+.est-sub{font-size:10px;font-family:var(--fm);color:var(--tx2);margin-top:2px}
+.est-scroll{padding:16px;max-height:calc(100vh - 160px);overflow-y:auto}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.form-label{font-size:10px;font-weight:700;font-family:var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--tx)}
+.form-sublabel{font-size:9px;font-family:var(--fm);color:var(--tx2);margin-top:1px}
+.form-input{background:var(--bd2);border:1.5px solid var(--bd);color:var(--tx);padding:8px 12px;border-radius:8px;font-family:var(--fm);font-size:12px;outline:none;transition:all .15s;width:100%}
+.form-input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(5,150,105,.1)}
+.input-group{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sec-div{font-size:9px;font-weight:700;font-family:var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--tx);padding:8px 0 6px;border-top:1px solid var(--bd);margin-top:4px}
+.calc-btn{width:100%;padding:11px;border-radius:9px;background:var(--ac);color:#fff;border:none;cursor:pointer;font-family:var(--fm);font-size:12px;font-weight:700;transition:all .15s;margin-top:8px}
+.calc-btn:hover{background:#047857;transform:translateY(-1px)}
+.partner-sec{background:var(--sf);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.ps-head{padding:10px 16px;border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:8px;background:var(--bd2)}
+.ps-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ps-name{font-size:12px;font-weight:700}
+.ps-body{padding:14px 16px}
+
+/* ALLOC TABLE */
+.alloc-table{width:100%;border-collapse:collapse;margin-bottom:10px}
+.alloc-table th{padding:8px 12px;font-size:9px;font-family:var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--tx);font-weight:700;border-bottom:1.5px solid var(--bd);text-align:left;background:var(--bd2)}
+.alloc-table th.r{text-align:right}
+.alloc-table td{padding:8px 12px;border-bottom:1px solid var(--bd2);font-size:11px;vertical-align:middle;color:var(--tx)}
+.alloc-table tbody tr:last-child td{border-bottom:none;font-weight:700;background:var(--bd2)}
+.ch-amz{background:var(--am2);color:var(--am);border:1px solid var(--am3);font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700}
+.ch-web{background:var(--gn2);color:var(--gn);border:1px solid var(--gn3);font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700}
+.ch-mkt{background:var(--bl2);color:var(--bl);border:1px solid var(--bl3);font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700}
+.ch-ws{background:var(--bd2);color:var(--tx);border:1px solid var(--bd);font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700}
+
+/* VERIFICATION */
+.ver-input{background:var(--bd2);border:1.5px solid var(--bd);color:var(--tx);padding:7px 10px;border-radius:7px;font-family:var(--fm);font-size:11px;outline:none;width:100%;transition:all .15s}
+.ver-input:focus{border-color:var(--ac)}
+.add-row-btn{font-size:11px;font-family:var(--fm);padding:7px 16px;border-radius:8px;background:var(--bd2);border:1.5px solid var(--bd);color:var(--tx);cursor:pointer;font-weight:600;transition:all .12s;margin-top:8px;display:inline-flex;align-items:center;gap:5px}
+.add-row-btn:hover{border-color:var(--ac);color:var(--ac)}
+.ver-sum-box{background:var(--bd2);border:1px solid var(--bd);border-radius:10px;padding:12px;text-align:center}
+.ver-sum-val{font-size:20px;font-weight:800;letter-spacing:-.04em;font-family:var(--fm);color:var(--tx)}
+.ver-sum-lbl{font-size:9px;font-family:var(--fm);color:var(--tx);text-transform:uppercase;letter-spacing:.09em;margin-top:4px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="logo">CC</div>
+    <div class="brand-col">
+      <div class="brand-sm">Comfort Click</div>
+      <div class="brand-lg">Global Logistics <em>Costs</em></div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span style="font-size:10px;font-family:var(--fm);color:rgba(255,255,255,.2)">June 2026 · Live data</span>
+    <button class="upload-btn">↑ Upload invoices</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="ntab on" id="tab_dashboard" onclick="switchTab('dashboard',this)">Cost Dashboard</div>
+  <div class="ntab" id="tab_estimator" onclick="switchTab('estimator',this)">Cost Estimator</div>
+  <div class="ntab" id="tab_verification" onclick="switchTab('verification',this)">Invoice Verification</div>
+  <div class="ntab" id="tab_freight" onclick="switchTab('freight',this)">Freight Tracker</div>
+</div>
+
+<div id="main"></div>
+
+<script>
+const D={"rate_cards":{"Omnipack":{"currency":"EUR","color":"#B91C1C","group":"EU 3PL","rates":{"inbound_per_unit":0.097,"inbound_per_case":0.49,"order_fee_tiers":[[30001,null,0.4],[20000,29999,0.41],[10000,19999,0.47],[6000,9999,0.57],[3000,5999,0.65],[1000,2999,0.85],[500,999,1.0],[0,499,1.22]],"pick_first":0.151,"pick_next":0.14,"storage_pallet_picking":17.84,"storage_pallet_no_picking":8.39,"returns_first":0.54,"returns_next":0.52,"merchant_support":536.42,"ops_manager":858.92,"warehouseman_hr":23.64,"b2b_unit":0.0101,"b2b_pallet_packaging":19.66},"may_actuals":{"orders":14565,"total":168805,"cpo":7.04,"lines":{"Inbound":3973,"B2C Outbound":14690,"B2B Outbound":5880,"Packaging":21368,"Warehousing":28857,"Returns":728,"Couriers":66029,"Extra Services":11056,"Fixed Costs":1458}}},"Hive FR":{"currency":"EUR","color":"#0E7490","group":"EU 3PL","rates":{"fulfil_tiers":[[30000,null,0.72],[20000,29999,0.74],[10000,19999,0.77],[5000,9999,0.82],[2500,4999,0.88],[0,2499,0.93]],"pick_per_unit":0.15,"saas_tiers":[[30000,null,0.16],[20000,29999,0.17],[10000,19999,0.18],[5000,9999,0.2],[2500,4999,0.22],[0,2499,0.25]],"pro_plus":1000,"storage_pallet":11.0,"return_base":1.0,"return_per_item":0.75,"labour_hr":35.0},"may_actuals":{"orders":6557,"total":45039,"cpo":6.87,"lines":{"Storage":2912,"Fulfilment":7759,"Shipping":28908,"Packaging":2886,"SaaS":2574,"Discounts":0}}},"Hive IT":{"currency":"EUR","color":"#065F46","group":"EU 3PL","rates":{"fulfil_tiers":[[30000,null,0.72],[20000,29999,0.74],[10000,19999,0.77],[5000,9999,0.82],[2500,4999,0.88],[0,2499,0.93]],"pick_per_unit":0.22,"saas_tiers":[[30000,null,0.16],[20000,29999,0.17],[10000,19999,0.18],[5000,9999,0.2],[2500,4999,0.22],[0,2499,0.25]],"pro_plus":1000,"storage_pallet":10.0,"return_base":1.0,"return_per_item":0.75,"labour_hr":30.0},"may_actuals":{"orders":12117,"total":86040,"cpo":7.1,"lines":{"Storage":3348,"Fulfilment":17627,"Shipping":55823,"Packaging":5334,"SaaS":3908,"Discounts":0}}},"Hive ES":{"currency":"EUR","color":"#9D174D","group":"EU 3PL","rates":{"fulfil_tiers":[[30000,null,0.72],[20000,29999,0.74],[10000,19999,0.77],[5000,9999,0.82],[2500,4999,0.88],[0,2499,0.93]],"pick_per_unit":0.22,"saas_tiers":[[30000,null,0.16],[20000,29999,0.17],[10000,19999,0.18],[5000,9999,0.2],[2500,4999,0.22],[0,2499,0.25]],"pro_plus":1000,"storage_pallet":10.0,"return_base":1.0,"return_per_item":0.75,"labour_hr":30.0},"may_actuals":{"orders":11262,"total":70550,"cpo":6.26,"lines":{"Storage":2531,"Fulfilment":15635,"Shipping":43724,"Packaging":4957,"SaaS":3703,"Discounts":0}}},"Bring":{"currency":"EUR","color":"#047857","group":"EU 3PL","dkk_rate":7.46,"rates":{"autostore_order_dkk":8.3,"autostore_pick_dkk":1.55,"manual_order_dkk":31.25,"manual_pick_dkk":4.7,"storage_bin_dkk":27.4,"inbound_hr_dkk":380.0,"transport_admin_dkk":0.7,"return_hr_dkk":380.0,"customer_service_dkk":588.7},"may_actuals":{"orders":19095,"total":143042,"cpo":7.49,"lines":{"Inbounds":1518,"Storage":8245,"Fulfilment":31707,"Shipping":94775,"Packaging":4129,"Transport admin":1792,"Returns":629,"Customer service":247}}},"FNL":{"currency":"EUR","color":"#6D28D9","group":"EU 3PL","rates":{"extra_tasks_hr":47.5,"packaging_small":0.35,"packaging_medium":0.6,"dhl_s":4.64,"dhl_m":5.02,"dhl_l":5.95},"may_actuals":{"orders":23984,"total":168805,"cpo":7.04,"lines":{"Inbounds":1429,"Storage":3234,"Fulfilment":30142,"Shipping":124698,"Packaging":8876,"Returns":426}}},"OBL":{"currency":"EUR","color":"#92400E","group":"EU 3PL","rates":{"inbound_pallet":5.0,"storage_pallet_week":5.0,"pick_order":3.5,"dispatch_parcel":5.75,"fuel_surcharge_pct":7.5,"dispatch_all_in":6.18,"packaging_polybag":0.25,"shopify_api":200.0},"may_actuals":{"orders":2808,"total":29335,"cpo":10.45,"lines":{"Inbounds":60,"Storage":714,"Fulfilment":9828,"Shipping":17831,"Packaging":702,"Shopify API":200}}},"Shipbob":{"currency":"USD","color":"#0E7490","group":"Hub","rates":{"wro_first_2hr":35.0,"wro_beyond_hr":45.0,"storage_bin":5.15,"storage_shelf":10.3,"storage_pallet":41.2,"b2c_pick":0.31,"b2b_order_edi":7.21,"b2b_pick_unit":0.46,"b2b_label":1.8,"returns":3.09,"min_monthly":275.0},"may_actuals":{"orders":0,"total":0,"cpo":0,"lines":{}}},"Westbound":{"currency":"GBP","color":"#B45309","group":"Hub","rates":{"storage_pallet_week":2.25,"pallet_in":3.0,"container_20":350.0,"container_40":425.0,"pallet_out":3.0,"carton_pick_label":0.65,"palletise":12.5,"wms_monthly":125.0,"transfer_discount_per_load":40.0,"fuel_surcharge_pct":9.0},"may_actuals":{"orders":0,"total":0,"cpo":0,"lines":{}}}},"summary":{"month":"July 2026","total_eur":0,"partners":[]},"freight":{"rows":[]}};
+const PARTNERS=Object.keys(D.rate_cards||{});
+let activeTab='dashboard';
+
+function fmt(n,d=0){if(!n&&n!==0)return '—';return Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtC(n,curr='EUR',d=0){const s=curr==='GBP'?'£':curr==='USD'?'$':'€';return s+fmt(n,d);}
+function cpoColor(c){return c<=7?'var(--gn)':c<=9?'var(--am)':'var(--rd)';}
+
+function switchTab(tab,btn){
+  activeTab=tab;
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pnl_'+tab)?.classList.add('on');
+  if(tab==='freight')renderFreight();
+}
+
+function getRate(tiers,val){for(const[min,max,rate]of tiers){if(val>=min&&(max===null||val<=max))return rate;}return tiers[tiers.length-1][2];}
+
+function calcEstimate(){
+  const results=[];
+  const rc_op=D.rate_cards['Omnipack'].rates;
+  const op_web=+document.getElementById('op_web').value||0;
+  const op_mp=+document.getElementById('op_mp').value||0;
+  const op_amz=+document.getElementById('op_amz').value||0;
+  const op_ws=+document.getElementById('op_ws').value||0;
+  const op_inb=+document.getElementById('op_inb').value||0;
+  const op_pal=+document.getElementById('op_pal').value||0;
+  const op_tot=op_web+op_mp;const op_tot_u=op_amz+op_ws+op_web+op_mp;
+  const op_b2c=getRate(rc_op.order_fee_tiers,op_tot)*op_tot+rc_op.pick_first*op_tot;
+  const op_b2b=(op_amz+op_ws)*0.0101;
+  const op_pkg_b2c=0.397*op_tot;const op_pkg_b2b=19.66*op_pal;
+  const op_stor=rc_op.storage_pallet_picking*op_pal;
+  const op_ret=0.0266*op_tot*1.88;const op_inbc=op_inb*rc_op.inbound_per_unit;
+  const op_fix=rc_op.merchant_support+rc_op.ops_manager;
+  const op_total=op_b2c+op_b2b+op_pkg_b2c+op_pkg_b2b+op_stor+op_ret+op_inbc+op_fix;
+  const ap=op_tot_u>0?op_amz/op_tot_u:0,wp=op_tot_u>0?op_web/op_tot_u:0,mp=op_tot_u>0?op_mp/op_tot_u:0,wsp=op_tot_u>0?op_ws/op_tot_u:0;
+  results.push({name:'Omnipack',color:'#DC2626',currency:'EUR',total:op_total,cpo:op_tot>0?op_total/op_tot:0,
+    channels:['Amazon FBA','Website','Marketplace DE','Wholesale'],
+    lines:{'B2C Outbound':op_b2c,'B2B Outbound':op_b2b,'Packaging B2C':op_pkg_b2c,'Packaging B2B':op_pkg_b2b,'Warehousing':op_stor,'Returns':op_ret,'Inbound':op_inbc,'Fixed':op_fix},
+    alloc:{amazon:op_total*ap,website:op_total*wp,marketplace:op_total*mp,wholesale:op_total*wsp},
+    cpo_by_ch:{amazon:op_amz>0?op_total*ap/op_amz:0,website:op_web>0?op_total*wp/op_web:0,marketplace:op_mp>0?op_total*mp/op_mp:0,wholesale:op_ws>0?op_total*wsp/op_ws:0},
+  });
+
+  [['Hive FR','#0891B2'],['Hive IT','#065F46'],['Hive ES','#9D174D']].forEach(([name,color])=>{
+    const id=name.toLowerCase().replace(' ','');
+    const ord=+document.getElementById(id+'_ord').value||0;
+    const units=+document.getElementById(id+'_units').value||0;
+    const pal=+document.getElementById(id+'_pal').value||0;
+    const ret=+document.getElementById(id+'_ret').value||0;
+    const rc=D.rate_cards[name].rates;
+    const fulfil=getRate(rc.fulfil_tiers,ord)*ord;const pick=rc.pick_per_unit*units;
+    const saas=getRate(rc.saas_tiers,ord)*ord+rc.pro_plus;
+    const stor=rc.storage_pallet*pal;const ret_c=(rc.return_base+rc.return_per_item)*ret;
+    const total=fulfil+pick+saas+stor+ret_c;
+    results.push({name,color,currency:'EUR',total,cpo:ord>0?total/ord:0,channels:['Website'],
+      lines:{'Fulfilment':fulfil,'Pick':pick,'SaaS & Pro+':saas,'Storage':stor,'Returns':ret_c},
+      alloc:{website:total},cpo_by_ch:{website:ord>0?total/ord:0},
+    });
+  });
+
+  const br_ord=+document.getElementById('bring_ord').value||0;
+  const br_u=+document.getElementById('bring_units').value||0;
+  const br_p=+document.getElementById('bring_pal').value||0;
+  const br_r=+document.getElementById('bring_ret').value||0;
+  const rc_br=D.rate_cards['Bring'].rates;const dkk=D.rate_cards['Bring'].dkk_rate||7.46;
+  const br_total=(rc_br.autostore_order_dkk/dkk)*br_ord+(rc_br.autostore_pick_dkk/dkk)*br_u+(rc_br.storage_bin_dkk/dkk)*br_p*10+(rc_br.transport_admin_dkk/dkk)*br_ord+(rc_br.return_hr_dkk/dkk)*Math.ceil(br_r/20);
+  results.push({name:'Bring',color:'#059669',currency:'EUR',total:br_total,cpo:br_ord>0?br_total/br_ord:0,channels:['Website'],
+    lines:{'Orders':Math.round(rc_br.autostore_order_dkk/dkk*br_ord),'Pick':Math.round(rc_br.autostore_pick_dkk/dkk*br_u),'Storage':Math.round(rc_br.storage_bin_dkk/dkk*br_p*10)},
+    alloc:{website:br_total},cpo_by_ch:{website:br_ord>0?br_total/br_ord:0},
+  });
+
+  const fnl_web=+document.getElementById('fnl_web').value||0;
+  const fnl_mp=+document.getElementById('fnl_mp').value||0;
+  const fnl_tot=fnl_web+fnl_mp;const fnl_wp=fnl_tot>0?fnl_web/fnl_tot:0;const fnl_mp_p=fnl_tot>0?fnl_mp/fnl_tot:0;
+  const fnl_total=7.04*fnl_tot;
+  results.push({name:'FNL',color:'#7C3AED',currency:'EUR',total:fnl_total,cpo:fnl_tot>0?fnl_total/fnl_tot:0,channels:['Website','Marketplace'],
+    lines:{'Website':fnl_total*fnl_wp,'Marketplace':fnl_total*fnl_mp_p},
+    alloc:{website:fnl_total*fnl_wp,marketplace:fnl_total*fnl_mp_p},
+    cpo_by_ch:{website:fnl_web>0?fnl_total*fnl_wp/fnl_web:0,marketplace:fnl_mp>0?fnl_total*fnl_mp_p/fnl_mp:0},
+    fnl_split:{web:(fnl_wp*100).toFixed(1),mp:(fnl_mp_p*100).toFixed(1)},
+  });
+
+  const obl_ord=+document.getElementById('obl_ord').value||0;
+  const obl_pal=+document.getElementById('obl_pal').value||0;
+  const rc_obl=D.rate_cards['OBL'].rates;
+  const obl_total=rc_obl.pick_order*obl_ord+rc_obl.dispatch_all_in*obl_ord+rc_obl.storage_pallet_week*obl_pal*4.33+rc_obl.inbound_pallet*obl_pal+rc_obl.shopify_api;
+  results.push({name:'OBL',color:'#92400E',currency:'EUR',total:obl_total,cpo:obl_ord>0?obl_total/obl_ord:0,channels:['Website'],
+    lines:{'Pick':rc_obl.pick_order*obl_ord,'Dispatch':rc_obl.dispatch_all_in*obl_ord,'Storage':rc_obl.storage_pallet_week*obl_pal*4.33,'Inbound':rc_obl.inbound_pallet*obl_pal,'Shopify API':rc_obl.shopify_api},
+    alloc:{website:obl_total},cpo_by_ch:{website:obl_ord>0?obl_total/obl_ord:0},
+  });
+
+  const wb_car=+document.getElementById('wb_car').value||0;
+  const wb_pal=+document.getElementById('wb_pal').value||0;
+  const wb_amz_pal=+document.getElementById('wb_amz_pal').value||0;
+  const rc_wb=D.rate_cards['Westbound'].rates;
+  const wb_total=rc_wb.carton_pick_label*wb_car+rc_wb.palletise*wb_pal+rc_wb.storage_pallet_week*wb_pal*4.33+rc_wb.pallet_in*wb_pal+rc_wb.pallet_out*wb_pal+rc_wb.wms_monthly;
+  const wb_ap=wb_pal>0?wb_amz_pal/wb_pal:0;
+  results.push({name:'Westbound',color:'#D97706',currency:'GBP',total:wb_total,cpo:wb_car>0?wb_total/wb_car:0,channels:['Amazon UK','3PL Transfers'],
+    lines:{'Carton pick':rc_wb.carton_pick_label*wb_car,'Palletising':rc_wb.palletise*wb_pal,'Storage':rc_wb.storage_pallet_week*wb_pal*4.33,'Pallet in/out':(rc_wb.pallet_in+rc_wb.pallet_out)*wb_pal,'WMS':rc_wb.wms_monthly},
+    alloc:{amazon:wb_total*wb_ap,'3pl':wb_total*(1-wb_ap)},
+    cpo_by_ch:{amazon:wb_amz_pal>0?wb_total*wb_ap/wb_amz_pal:0},
+  });
+
+  const grandTotal=results.reduce((s,r)=>s+(r.currency==='EUR'?r.total:r.currency==='GBP'?r.total*1.18:r.total*0.91),0);
+  const chMap={amazon:'ch-amz',website:'ch-web',marketplace:'ch-mkt',wholesale:'ch-ws','3pl':'ch-mkt'};
+
+  document.getElementById('est_results').innerHTML=`
+    <div class="box">
+      <div class="box-head"><div class="box-title">Network Total</div><div class="box-sub">All partners · EUR equivalent</div></div>
+      <div style="padding:18px 20px">
+        <div style="font-size:32px;font-weight:800;letter-spacing:-.05em;color:var(--ac);margin-bottom:4px;font-family:var(--fm)">€${fmt(Math.round(grandTotal))}</div>
+        <div style="font-size:11px;font-family:var(--fm);color:var(--tx2);margin-bottom:16px">GBP @ 1.18 · USD @ 0.91</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          ${[['Amazon',results.reduce((s,r)=>s+(r.alloc.amazon||0),0),'var(--am)','ch-amz'],
+             ['Website',results.reduce((s,r)=>s+(r.alloc.website||0),0),'var(--gn)','ch-web'],
+             ['Marketplace',results.reduce((s,r)=>s+(r.alloc.marketplace||0),0),'var(--bl)','ch-mkt'],
+             ['Wholesale',results.reduce((s,r)=>s+(r.alloc.wholesale||0),0),'var(--tx2)','ch-ws']].map(([l,v,c])=>`
+            <div style="background:var(--bd2);border:1px solid var(--bd);border-radius:9px;padding:10px;text-align:center">
+              <div style="font-size:16px;font-weight:800;font-family:var(--fm);color:${c}">€${fmt(Math.round(v))}</div>
+              <div style="font-size:9px;font-family:var(--fm);color:var(--tx);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;font-weight:700">${l}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${results.map(r=>{
+      const curr=r.currency;
+      const allocEntries=Object.entries(r.alloc).filter(([k,v])=>v>0);
+      return `<div class="box">
+        <div class="box-head">
+          <div class="box-title" style="display:flex;align-items:center;gap:8px">
+            <div style="width:10px;height:10px;border-radius:50%;background:${r.color}"></div>
+            ${r.name}
+            <span style="font-size:10px;font-family:var(--fm);color:var(--tx2);font-weight:500">${r.channels.join(' · ')}</span>
+            ${r.fnl_split?`<span style="font-size:10px;font-family:var(--fm);color:var(--tx2)">Web ${r.fnl_split.web}% · MP ${r.fnl_split.mp}%</span>`:''}
+          </div>
+          <div style="font-size:18px;font-weight:800;font-family:var(--fm);color:${r.color}">${fmtC(r.total,curr,0)}</div>
+        </div>
+        <div style="padding:14px 18px">
+          <table class="alloc-table">
+            <thead><tr><th>Channel</th><th class="r">Allocated Cost</th><th class="r">%</th><th class="r">CPO / CPU</th></tr></thead>
+            <tbody>
+              ${allocEntries.map(([ch,val])=>`<tr>
+                <td><span class="${chMap[ch]||'ch-web'}">${ch.charAt(0).toUpperCase()+ch.slice(1)}</span></td>
+                <td class="r" style="font-family:var(--fm);font-weight:700">${fmtC(val,curr,0)}</td>
+                <td class="r" style="font-family:var(--fm)">${r.total>0?Math.round(val/r.total*100):0}%</td>
+                <td class="r" style="font-family:var(--fm);font-weight:700;color:${cpoColor(r.cpo_by_ch[ch]||0)}">${r.cpo_by_ch[ch]?fmtC(r.cpo_by_ch[ch],curr,2):'—'}</td>
+              </tr>`).join('')}
+              <tr><td class="fw">Total</td><td class="r" style="font-family:var(--fm);font-weight:800">${fmtC(r.total,curr,0)}</td><td class="r" style="font-family:var(--fm)">100%</td><td class="r" style="font-family:var(--fm);font-weight:800;color:${cpoColor(r.cpo)}">${fmtC(r.cpo,curr,2)}</td></tr>
+            </tbody>
+          </table>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
+            ${Object.entries(r.lines).map(([l,v])=>`<div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 10px;border-radius:7px;background:var(--bd2)"><span class="pc-line-lbl">${l}</span><span style="font-family:var(--fm);font-weight:700;color:var(--tx)">${fmtC(v,curr,0)}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+let verRows=1;
+function addVerRow(){
+  verRows++;const tbody=document.getElementById('ver_tbody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="ver-input" type="text" placeholder="Service line" oninput="verCalc()"></td>
+    <td><input class="ver-input" type="number" placeholder="Qty" oninput="verCalc()"></td>
+    <td><input class="ver-input" type="number" placeholder="Rate" step="0.01" oninput="verCalc()"></td>
+    <td><input class="ver-input" type="number" placeholder="Invoice" step="0.01" oninput="verCalc()"></td>
+    <td style="text-align:center;font-family:var(--fm);font-size:11px;font-weight:700">—</td>`;
+  tbody.appendChild(tr);
+}
+function verCalc(){
+  let exp=0,inv=0,ok=0,flags=0;
+  document.querySelectorAll('#ver_tbody tr').forEach(tr=>{
+    const inp=tr.querySelectorAll('input');
+    const qty=+inp[1]?.value||0,rate=+inp[2]?.value||0,invoice=+inp[3]?.value||0;
+    const expected=qty*rate;const flag=tr.querySelector('td:last-child');
+    if(qty>0&&rate>0&&invoice>0){
+      exp+=expected;inv+=invoice;const diff=invoice-expected;const pct=Math.abs(diff/expected*100);
+      if(pct<=2){flag.innerHTML='<span style="color:var(--gn);font-size:16px;font-weight:800">✓</span>';ok++;}
+      else if(diff>0){flag.innerHTML=`<span style="color:var(--rd);font-weight:800">↑${pct.toFixed(1)}%</span>`;flags++;}
+      else{flag.innerHTML=`<span style="color:var(--am);font-weight:800">↓${pct.toFixed(1)}%</span>`;}
+    } else if(flag){flag.textContent='—';}
+  });
+  document.getElementById('ver_exp').textContent='€'+fmt(exp,2);
+  document.getElementById('ver_inv').textContent='€'+fmt(inv,2);
+  const diffEl=document.getElementById('ver_diff');const diff=inv-exp;
+  diffEl.textContent=(diff>=0?'+':'')+'€'+fmt(Math.abs(diff),2);
+  diffEl.style.color=diff>exp*0.02?'var(--rd)':diff<-exp*0.02?'var(--am)':'var(--gn)';
+  document.getElementById('ver_ok').textContent=ok;document.getElementById('ver_flags').textContent=flags;
+}
+
+function renderFreight(){
+  if(!D.freight){document.getElementById('freight_content').innerHTML='<div class="content" style="padding-top:20px"><div class="empty">Freight data not available — upload GDT dataset to populate</div></div>';return;}
+  const f=D.freight;const routes=f.routes||[];const carriers=f.carriers||[];const rows=f.rows||[];
+  const maxR=routes.length>0?routes[0].freight:1;const maxC=carriers.length>0?carriers[0].freight:1;
+  const OC={SO:'#059669',OP:'#DC2626',Westbound:'#D97706',Shipbob:'#2563EB'};
+
+  document.getElementById('freight_content').innerHTML=`<div class="content" style="padding-top:20px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+      <div class="twrap">
+        <div class="box-head" style="background:var(--bd2);border-bottom:1px solid var(--bd)"><div class="box-title">By Route</div><div class="box-sub">Freight · duty · CPU per route</div></div>
+        <table><thead><tr><th>Route</th><th class="r">Ships</th><th class="r">Freight</th><th class="r">Total</th><th class="r">CPU</th><th>Share</th></tr></thead>
+        <tbody>${routes.map(r=>`<tr>
+          <td class="fw" style="font-size:11px">${r.route}</td>
+          <td class="r"><span class="mono">${r.shipments}</span></td>
+          <td class="r"><span class="mono fw">£${fmt(r.freight)}</span></td>
+          <td class="r"><span class="mono">£${fmt(r.total)}</span></td>
+          <td class="r"><span class="mono" style="color:var(--ac);font-weight:700">£${fmt(r.cpu,4)}</span></td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div style="width:60px;height:5px;background:var(--bd);border-radius:3px;overflow:hidden"><div style="width:${Math.round(r.freight/maxR*100)}%;height:100%;background:var(--ac);border-radius:3px"></div></div></div></td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+      <div class="twrap">
+        <div class="box-head" style="background:var(--bd2);border-bottom:1px solid var(--bd)"><div class="box-title">By Carrier</div><div class="box-sub">Freight spend per carrier</div></div>
+        <table><thead><tr><th>Carrier</th><th class="r">Shipments</th><th class="r">Freight</th><th class="r">CPU</th><th>Share</th></tr></thead>
+        <tbody>${carriers.map(c=>`<tr>
+          <td class="fw">${c.carrier}</td>
+          <td class="r"><span class="mono">${c.shipments}</span></td>
+          <td class="r"><span class="mono fw">£${fmt(c.freight)}</span></td>
+          <td class="r"><span class="mono" style="color:var(--am);font-weight:700">£${fmt(c.cpu,4)}</span></td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div style="width:60px;height:5px;background:var(--bd);border-radius:3px;overflow:hidden"><div style="width:${Math.round(c.freight/maxC*100)}%;height:100%;background:var(--am);border-radius:3px"></div></div></div></td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+    <div class="twrap">
+      <div class="box-head" style="background:var(--bd2);border-bottom:1px solid var(--bd)"><div class="box-title">All Shipments — Freight Detail</div><div class="box-sub">First 60 · ${rows.length} total</div></div>
+      <div style="overflow-x:auto"><table style="min-width:900px">
+        <thead><tr><th>Date</th><th>Ref</th><th>Origin</th><th>Destination</th><th>Carrier</th><th class="r">Units</th><th class="r">Pallets</th><th class="r">Freight</th><th class="r">Duty</th><th class="r">CPU</th></tr></thead>
+        <tbody>${rows.slice(0,60).map(r=>{const oc=OC[r.origin]||'#64748B';return `<tr>
+          <td><span class="mono">${r.date}</span></td>
+          <td><span class="ref">${r.ref}</span></td>
+          <td><span class="obadge" style="background:${oc}15;color:${oc};border:1px solid ${oc}35">${r.origin}</span></td>
+          <td class="fw" style="font-size:11px">${r.dest}</td>
+          <td class="fw" style="font-size:11px">${r.carrier}</td>
+          <td class="r"><span class="mono fw">${fmt(r.units)}</span></td>
+          <td class="r"><span class="mono">${r.pallets||'—'}</span></td>
+          <td class="r"><span class="mono fw">£${fmt(r.fc,2)}</span></td>
+          <td class="r"><span class="mono">${r.dc>0?'£'+fmt(r.dc,2):'—'}</span></td>
+          <td class="r"><span class="mono" style="color:var(--ac);font-weight:700">£${fmt(r.cpu,3)}</span></td>
+        </tr>`;}).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+function inputRow(id,label,placeholder,sublabel=''){
+  return `<div class="form-row">
+    <label class="form-label">${label}</label>
+    ${sublabel?`<span class="form-sublabel">${sublabel}</span>`:''}
+    <input class="form-input" type="number" id="${id}" placeholder="${placeholder}" min="0">
+  </div>`;}
+
+function partnerBlock(name,color,fields){
+  return `<div class="partner-sec">
+    <div class="ps-head"><div class="ps-dot" style="background:${color}"></div><div class="ps-name" style="color:${color}">${name}</div></div>
+    <div class="ps-body">${fields}</div>
+  </div>`;}
+
+function init(){
+  const s=D.summary;
+  const maxCPO=Math.max(...s.partners.map(p=>p.cpo||0));
+  const avgCPO=s.partners.filter(p=>p.cpo>0).reduce((x,p)=>x+p.cpo,0)/s.partners.filter(p=>p.cpo>0).length;
+
+  const cpoRows=s.partners.filter(p=>p.cpo>0).sort((a,b)=>a.cpo-b.cpo).map(p=>{
+    const apr=s.april[p.name]||{};const delta=apr.cpo&&p.cpo?p.cpo-apr.cpo:null;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:${p.color}"></div><span class="fw">${p.name}</span></div></td>
+      <td class="r"><span class="mono fw">${p.orders?fmt(p.orders):'—'}</span></td>
+      <td class="r"><span class="mono fw">${p.total?'€'+fmt(p.total):'—'}</span></td>
+      <td><span class="mono">${apr.cpo?'€'+fmt(apr.cpo,2):'—'}</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:5px;background:var(--bd);border-radius:3px;overflow:hidden"><div style="width:${(p.cpo/maxCPO*100)}%;height:100%;background:${cpoColor(p.cpo)};border-radius:3px"></div></div><span style="font-size:11px;font-family:var(--fm);font-weight:700;color:${cpoColor(p.cpo)}">€${fmt(p.cpo,2)}</span></div></td>
+      <td>${delta!==null?`<span style="color:${delta>0?'var(--rd)':'var(--gn)'};font-weight:800;font-family:var(--fm)">${delta>0?'+':''}${delta.toFixed(2)}</span>`:'<span style="color:var(--tx2)">—</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  const estInputs=
+    partnerBlock('Omnipack','#DC2626',`
+      <div class="sec-div" style="border:none;padding-top:0;margin-top:0">B2C Orders</div>
+      <div class="input-group">${inputRow('op_web','Website orders','e.g. 12993')}${inputRow('op_mp','Marketplace DE orders','e.g. 1572')}</div>
+      <div class="sec-div">B2B Units</div>
+      <div class="input-group">${inputRow('op_amz','Amazon FBA units','e.g. 452000')}${inputRow('op_ws','Wholesale units','e.g. 26000')}</div>
+      <div class="sec-div">Warehouse</div>
+      <div class="input-group">${inputRow('op_inb','Inbound units','e.g. 717000')}${inputRow('op_pal','Pallets','e.g. 793')}</div>`)
+    +partnerBlock('Hive FR','#0891B2',`<div class="input-group">${inputRow('hivefr_ord','Website orders','e.g. 6557')}${inputRow('hivefr_units','Units picked','e.g. 7500')}</div><div class="input-group">${inputRow('hivefr_pal','Pallets','e.g. 250')}${inputRow('hivefr_ret','Returns','e.g. 200')}</div>`)
+    +partnerBlock('Hive IT','#065F46',`<div class="input-group">${inputRow('hiveit_ord','Website orders','e.g. 12117')}${inputRow('hiveit_units','Units picked','e.g. 14000')}</div><div class="input-group">${inputRow('hiveit_pal','Pallets','e.g. 320')}${inputRow('hiveit_ret','Returns','e.g. 350')}</div>`)
+    +partnerBlock('Hive ES','#9D174D',`<div class="input-group">${inputRow('hivees_ord','Website orders','e.g. 11262')}${inputRow('hivees_units','Units picked','e.g. 13000')}</div><div class="input-group">${inputRow('hivees_pal','Pallets','e.g. 280')}${inputRow('hivees_ret','Returns','e.g. 300')}</div>`)
+    +partnerBlock('Bring','#059669',`<div class="input-group">${inputRow('bring_ord','Website orders','e.g. 19095')}${inputRow('bring_units','Units picked','e.g. 22000')}</div><div class="input-group">${inputRow('bring_pal','Storage pallets','e.g. 320')}${inputRow('bring_ret','Returns','e.g. 600')}</div>`)
+    +partnerBlock('FNL','#7C3AED',`<div style="font-size:10px;font-family:var(--fm);color:var(--tx2);margin-bottom:8px;font-weight:500">Split calculated automatically from order volumes below</div><div class="input-group">${inputRow('fnl_web','Website orders','e.g. 9731')}${inputRow('fnl_mp','Marketplace orders','e.g. 14253')}</div>`)
+    +partnerBlock('OBL','#92400E',`<div class="input-group">${inputRow('obl_ord','Website orders','e.g. 2808')}${inputRow('obl_pal','Pallets','e.g. 50')}</div>`)
+    +partnerBlock('Westbound','#D97706',`<div class="input-group">${inputRow('wb_car','Cartons picked','e.g. 10000')}${inputRow('wb_pal','Total pallets','e.g. 1500')}</div>${inputRow('wb_amz_pal','Amazon pallets','e.g. 1200','Used to split Amazon vs 3PL transfer allocation')}`)
+    +`<button class="calc-btn" onclick="calcEstimate()">→ Calculate All Partners</button>`;
+
+  const fKPIs=D.freight?`
+    <div class="kpi-strip" style="grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.06)">
+      <div class="kc"><div class="kc-lbl">Total Freight</div><div class="kc-val" style="color:#FCD34D">£${Math.round((D.freight.summary?.total_freight||0)/1000)}k</div><div class="kc-sub">June 2026 · all routes</div></div>
+      <div class="kc"><div class="kc-lbl">Shipments</div><div class="kc-val" style="color:var(--ac)">${D.freight.summary?.total_shipments||0}</div><div class="kc-sub">With freight recorded</div></div>
+      <div class="kc"><div class="kc-lbl">Avg Cost Per Unit</div><div class="kc-val" style="color:#34D399">£${D.freight.summary?.avg_cpu||0}</div><div class="kc-sub">Network average</div></div>
+      <div class="kc"><div class="kc-lbl">Units Moved</div><div class="kc-val" style="color:#FCD34D">${Math.round((D.freight.summary?.total_units||0)/1000)}k</div><div class="kc-sub">With freight recorded</div></div>
+    </div>`:'';
+
+  document.getElementById('main').innerHTML=`
+    <!-- DASHBOARD -->
+    <div class="panel on" id="pnl_dashboard">
+      <div class="kpi-strip" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kc"><div class="kc-lbl">Total EU 3PL Spend</div><div class="kc-val" style="color:var(--ac)">€${Math.round(s.total_eur/1000)}k</div><div class="kc-sub">No data yet · fill from June invoices</div></div>
+        <div class="kc"><div class="kc-lbl">Total Orders</div><div class="kc-val" style="color:#FCD34D">${fmt(s.partners.reduce((x,p)=>x+(p.orders||0),0))}</div><div class="kc-sub">Across all EU 3PLs</div></div>
+        <div class="kc"><div class="kc-lbl">Average CPO</div><div class="kc-val" style="color:${avgCPO<=7?'#34D399':avgCPO<=9?'#FBBF24':'#F87171'}">€${fmt(avgCPO,2)}</div><div class="kc-sub">Network average · ex WB & Shipbob</div></div>
+        <div class="kc"><div class="kc-lbl">Highest CPO</div><div class="kc-val" style="color:#F87171">€${fmt(maxCPO,2)}</div><div class="kc-sub">OBL · target reduction</div></div>
+      </div>
+      <div class="content" style="padding-top:20px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px">
+          ${s.partners.filter(p=>p.total>0).map(p=>{
+            const apr=s.april[p.name]||{};const delta=apr.cpo&&p.cpo?p.cpo-apr.cpo:null;
+            const maxSpend=Math.max(...s.partners.map(x=>x.total||0));
+            return `<div class="pc">
+              <div class="pc-accent" style="background:${p.color}"></div>
+              <div class="pc-body">
+                <div class="pc-row1">
+                  <div><div class="pc-name" style="color:${p.color}">${p.name}</div><div class="pc-group">${p.group} · ${p.currency}</div></div>
+                  <div>
+                    <div class="pc-cpo" style="color:${cpoColor(p.cpo)}">€${fmt(p.cpo,2)}</div>
+                    <div class="pc-cpo-lbl">CPO May</div>
+                    ${delta!==null?`<div class="pc-cpo-delta" style="color:${delta>0?'var(--rd)':'var(--gn)'}">${delta>0?'▲':'▼'} €${Math.abs(delta).toFixed(2)}</div>`:''}
+                  </div>
+                </div>
+                <div class="pc-total" style="color:${p.color}">€${fmt(p.total)}</div>
+                <div class="pc-orders">${fmt(p.orders)} orders</div>
+                <div class="pc-bar-wrap">
+                  <div class="pc-bar-lbl"><span>vs network max</span><span>${Math.round(p.total/maxSpend*100)}%</span></div>
+                  <div class="pc-bar"><div class="pc-pf" style="width:${p.total/maxSpend*100}%;background:${p.color}"></div></div>
+                </div>
+                ${Object.keys(p.lines).length>0?`<div class="pc-lines">${Object.entries(p.lines).slice(0,4).map(([l,v])=>`<div class="pc-line"><span class="pc-line-lbl">${l}</span><span class="pc-line-val">€${fmt(v)}</span></div>`).join('')}</div>`:''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="twrap">
+          <div class="box-head" style="background:var(--bd2);border-bottom:1px solid var(--bd)"><div class="box-title">CPO Comparison — Month on Month</div><div class="box-sub">Lower is better · target ≤ €7.50 · data from July 2026</div></div>
+          <table><thead><tr><th>Partner</th><th class="r">Orders</th><th class="r">May Spend</th><th>Apr CPO</th><th>May CPO</th><th>Δ CPO</th></tr></thead>
+          <tbody>${cpoRows}</tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTIMATOR -->
+    <div class="panel" id="pnl_estimator">
+      <div class="content" style="padding-top:20px">
+        <div style="display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start">
+          <div class="est-inputs-wrap">
+            <div class="est-head"><div class="est-title">Volume Inputs</div><div class="est-sub">Enter planned volumes per partner</div></div>
+            <div class="est-scroll">${estInputs}</div>
+          </div>
+          <div id="est_results"><div class="empty" style="padding:80px;border:1px solid var(--bd);border-radius:14px;background:var(--sf)">Enter volumes and click Calculate →</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VERIFICATION -->
+    <div class="panel" id="pnl_verification">
+      <div class="content" style="padding-top:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="box">
+            <div class="box-head">
+              <div class="box-title">Invoice Line Checker</div>
+              <select style="font-size:11px;font-family:var(--fm);padding:5px 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--bd2);color:var(--tx);font-weight:600">
+                ${PARTNERS.map(p=>`<option>${p}</option>`).join('')}
+              </select>
+            </div>
+            <div style="padding:16px 18px">
+              <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 64px;gap:6px;margin-bottom:7px">
+                ${['Service line','Qty','Rate card','Invoice',''].map(h=>`<div style="font-size:9px;font-family:var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--tx);font-weight:700">${h}</div>`).join('')}
+              </div>
+              <table style="width:100%;border-collapse:collapse"><tbody id="ver_tbody">
+                <tr>
+                  <td><input class="ver-input" type="text" placeholder="e.g. Storage" oninput="verCalc()"></td>
+                  <td><input class="ver-input" type="number" placeholder="Qty" oninput="verCalc()"></td>
+                  <td><input class="ver-input" type="number" placeholder="Rate" step="0.01" oninput="verCalc()"></td>
+                  <td><input class="ver-input" type="number" placeholder="Invoice" step="0.01" oninput="verCalc()"></td>
+                  <td style="text-align:center;font-family:var(--fm);font-size:11px;font-weight:700">—</td>
+                </tr>
+              </tbody></table>
+              <button class="add-row-btn" onclick="addVerRow()">+ Add line</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
+                <div class="ver-sum-box"><div class="ver-sum-val" id="ver_exp">€0.00</div><div class="ver-sum-lbl">Expected</div></div>
+                <div class="ver-sum-box"><div class="ver-sum-val" id="ver_inv">€0.00</div><div class="ver-sum-lbl">Invoice total</div></div>
+                <div class="ver-sum-box"><div class="ver-sum-val" id="ver_diff">€0.00</div><div class="ver-sum-lbl">Difference</div></div>
+              </div>
+              <div style="margin-top:10px;font-size:11px;font-family:var(--fm);color:var(--tx);display:flex;gap:16px;font-weight:600">
+                <span>✓ Matched: <span id="ver_ok" style="color:var(--gn)">0</span></span>
+                <span>⚠ Flagged: <span id="ver_flags" style="color:var(--rd)">0</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="twrap">
+            <div class="box-head" style="background:var(--bd2);border-bottom:1px solid var(--bd)"><div class="box-title">Rate Card Quick Reference</div></div>
+            <table><thead><tr><th>Partner</th><th>Service</th><th class="r">Rate</th><th>Unit</th><th>CCY</th></tr></thead>
+            <tbody>
+              <tr><td class="fw">Omnipack</td><td class="fw">Order fee (10k–20k)</td><td class="r"><span class="mono fw">0.47</span></td><td>per order</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Omnipack</td><td class="fw">Storage (with picking)</td><td class="r"><span class="mono fw">17.84</span></td><td>per pallet/month</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Hive FR/IT/ES</td><td class="fw">Fulfilment (10k–20k)</td><td class="r"><span class="mono fw">0.77</span></td><td>per order</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Hive FR/IT/ES</td><td class="fw">Pro+ base fee</td><td class="r"><span class="mono fw">1,000</span></td><td>per month</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Hive FR</td><td class="fw">Pick per unit</td><td class="r"><span class="mono fw">0.15</span></td><td>per unit</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Hive IT/ES</td><td class="fw">Pick per unit</td><td class="r"><span class="mono fw">0.22</span></td><td>per unit</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Bring</td><td class="fw">Autostore order</td><td class="r"><span class="mono fw">8.30</span></td><td>per order</td><td><span class="mono">DKK</span></td></tr>
+              <tr><td class="fw">OBL</td><td class="fw">Pick charge</td><td class="r"><span class="mono fw">3.50</span></td><td>per order</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">OBL</td><td class="fw">Dispatch (all-in)</td><td class="r"><span class="mono fw">6.18</span></td><td>per parcel</td><td><span class="mono">EUR</span></td></tr>
+              <tr><td class="fw">Westbound</td><td class="fw">Storage</td><td class="r"><span class="mono fw">2.25</span></td><td>per pallet/week</td><td><span class="mono">GBP</span></td></tr>
+              <tr><td class="fw">Westbound</td><td class="fw">Carton pick + label</td><td class="r"><span class="mono fw">0.65</span></td><td>per carton</td><td><span class="mono">GBP</span></td></tr>
+              <tr><td class="fw">Westbound</td><td class="fw">Palletising + wrap</td><td class="r"><span class="mono fw">12.50</span></td><td>per pallet</td><td><span class="mono">GBP</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FREIGHT -->
+    <div class="panel" id="pnl_freight">
+      ${fKPIs}
+      <div id="freight_content"></div>
+    </div>`;
+}
+
+init();
+</script>
+</body>
+</html>

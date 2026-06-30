@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comfort Click — Amazon Reimbursements</title>
+<style>
+  :root{
+    --bg:#0F1729;--sf:#1A2540;--bd:#2A3A5C;--tx:#E8EDF5;--tx2:#8B9DC3;
+    --gold:#F59E0B;--gold2:#1E2D4A;--gold3:#FBBF24;--gold4:#FCD34D;
+    --gn:#10B981;--gn2:#0D2A1F;--am:#F59E0B;--am2:#1A200D;
+    --rd:#EF4444;--rd2:#2A1515;--mu:#4A5A7A;
+    --fm:'SF Mono','Fira Code','Consolas',monospace;
+    --radius:10px;--shadow:0 2px 8px rgba(0,0,0,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Arial,sans-serif;font-size:13px;min-height:100vh;}
+
+  .hdr{background:linear-gradient(135deg,#0A1628 0%,#1A2F5A 50%,#1E3A6E 100%);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;box-shadow:0 2px 10px rgba(0,0,0,.4);}
+  .hdr-left{display:flex;align-items:center;gap:14px;}
+  .hdr-icon{width:36px;height:36px;background:rgba(245,158,11,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .hdr-title{font-size:16px;font-weight:800;color:#fff;}
+  .hdr-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px;}
+  .hdr-right{text-align:right;}
+  .hdr-date{font-size:12px;color:rgba(255,255,255,.8);font-family:var(--fm);}
+  .hdr-badge{display:inline-block;background:rgba(245,158,11,.25);color:var(--gold3);font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;margin-top:4px;border:1px solid rgba(245,158,11,.3);}
+
+  .kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--bd);}
+  .kpi{background:var(--sf);padding:18px 24px;border-right:1px solid var(--bd);position:relative;overflow:hidden;}
+  .kpi:last-child{border-right:none;}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .kpi.rd::before{background:var(--rd);}
+  .kpi.am::before{background:var(--gold);}
+  .kpi.gn::before{background:var(--gn);}
+  .kpi.gold::before{background:var(--gold3);}
+  .kpi-val{font-size:26px;font-weight:800;font-family:var(--fm);line-height:1;}
+  .kpi-val.rd{color:var(--rd);}
+  .kpi-val.am{color:var(--gold);}
+  .kpi-val.gn{color:var(--gn);}
+  .kpi-val.gold{color:var(--gold3);}
+  .kpi-lbl{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.8px;margin-top:5px;font-weight:600;}
+
+  .filter-bar{background:var(--sf);border-bottom:1px solid var(--bd);padding:0 32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:48px;}
+  .filter-label{font-size:10px;color:var(--tx2);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-right:2px;}
+  .fbtn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--bd);background:transparent;color:var(--tx2);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;}
+  .fbtn:hover{color:var(--gold);border-color:var(--gold);}
+  .fbtn.on{background:var(--gold);color:#000;border-color:var(--gold);font-weight:800;}
+  .sep{width:1px;height:22px;background:var(--bd);margin:0 6px;}
+
+  .mkt-tabs{background:var(--sf);border-bottom:2px solid var(--bd);padding:0 32px;display:flex;align-items:center;gap:0;}
+  .mtab{padding:13px 20px 11px;font-size:12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--tx2);white-space:nowrap;transition:all .15s;}
+  .mtab:hover{color:var(--tx);}
+  .mtab.on{color:var(--gold3);border-bottom-color:var(--gold3);}
+  .mtab-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:16px;background:var(--rd2);color:var(--rd);border-radius:8px;font-size:9px;padding:0 5px;margin-left:6px;font-weight:800;}
+  .mtab.on .mtab-cnt{background:var(--gold);color:#000;}
+
+  .main{padding:28px 32px;}
+
+  .mkt-section{margin-bottom:32px;}
+  .mkt-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:16px 20px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow);}
+  .mkt-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .mkt-name{font-size:15px;font-weight:800;}
+  .mkt-poc{font-size:11px;color:var(--tx2);background:var(--gold2);color:var(--gold3);padding:3px 10px;border-radius:8px;font-weight:700;border:1px solid rgba(245,158,11,.2);}
+  .mkt-curr{font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.6px;}
+  .mkt-ok{background:var(--gn2);color:var(--gn);font-size:10px;font-weight:700;padding:4px 14px;border-radius:20px;margin-left:auto;border:1px solid rgba(16,185,129,.2);}
+  .mkt-issues{background:var(--rd2);color:var(--rd);font-size:10px;font-weight:700;padding:4px 14px;border-radius:20px;margin-left:auto;border:1px solid rgba(239,68,68,.2);}
+
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+  .cat-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .2s;}
+  .cat-card:hover{box-shadow:0 6px 16px rgba(0,0,0,.4);}
+  .cc-head{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);}
+  .cc-title-wrap{display:flex;align-items:center;gap:8px;}
+  .cc-bar{width:3px;height:20px;border-radius:2px;}
+  .cc-title{font-size:12px;font-weight:800;}
+  .cc-badges{display:flex;gap:5px;}
+  .cc-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;border:1px solid;}
+  .cc-badge.rd{background:var(--rd2);color:var(--rd);border-color:rgba(239,68,68,.3);}
+  .cc-badge.am{background:var(--am2);color:var(--gold);border-color:rgba(245,158,11,.3);}
+  .cc-badge.gn{background:var(--gn2);color:var(--gn);border-color:rgba(16,185,129,.3);}
+  .cc-body{padding:10px 15px;}
+  .cc-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);}
+  .cc-row:last-child{border-bottom:none;}
+  .cc-ref{font-family:var(--fm);font-size:10px;color:var(--gold);font-weight:700;}
+  .cc-desc{color:var(--tx2);font-size:10px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}
+  .cc-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;}
+  .st-open{background:var(--rd2);color:var(--rd);}
+  .st-prog{background:var(--am2);color:var(--gold);}
+  .st-done{background:var(--gn2);color:var(--gn);}
+  .cc-empty{text-align:center;padding:22px 16px;color:var(--mu);}
+  .cc-empty-icon{font-size:24px;margin-bottom:6px;}
+  .cc-empty-txt{font-size:11px;}
+
+  .summary-box{background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;margin-bottom:28px;box-shadow:var(--shadow);}
+  .sb-head{padding:16px 22px;border-bottom:1px solid var(--bd);background:linear-gradient(135deg,#1A2F5A,var(--sf));display:flex;align-items:center;justify-content:space-between;}
+  .sb-title{font-size:13px;font-weight:800;color:var(--gold3);}
+  .sb-sub{font-size:11px;color:var(--tx2);}
+  table.sum-tbl{width:100%;border-collapse:collapse;}
+  table.sum-tbl th{background:var(--bg);color:var(--tx2);font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:9px 20px;text-align:left;border-bottom:1px solid var(--bd);font-weight:700;}
+  table.sum-tbl th.r{text-align:right;}
+  table.sum-tbl td{padding:10px 20px;border-bottom:1px solid var(--bd);font-size:12px;background:var(--sf);}
+  table.sum-tbl td.r{text-align:right;font-family:var(--fm);}
+  table.sum-tbl tr:last-child td{border-bottom:none;}
+  table.sum-tbl tr:hover td{background:#1E2D4A;}
+  .mkt-dot-sm{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;}
+  .grp-row td{background:#0D1520!important;font-size:10px;font-weight:800;color:var(--tx2);text-transform:uppercase;letter-spacing:.7px;padding:6px 20px!important;}
+
+  .ready-notice{background:var(--sf);border:2px dashed var(--bd);border-radius:14px;padding:48px 32px;text-align:center;margin-top:4px;}
+  .ready-icon{font-size:40px;margin-bottom:16px;}
+  .ready-notice h3{color:var(--gold3);font-size:18px;font-weight:800;margin-bottom:10px;}
+  .ready-notice p{font-size:13px;color:var(--tx2);line-height:1.8;max-width:480px;margin:0 auto;}
+  .api-badge{display:inline-block;background:linear-gradient(135deg,#1A2F5A,#1E3A6E);color:var(--gold3);font-size:10px;font-weight:700;padding:6px 18px;border-radius:20px;margin-top:18px;border:1px solid rgba(245,158,11,.3);}
+  .file-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;}
+  .file-chip{background:var(--gold2);color:var(--gold3);font-size:10px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid rgba(245,158,11,.2);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-icon">💰</div>
+    <div>
+      <div class="hdr-title">AMAZON REIMBURSEMENTS</div>
+      <div class="hdr-sub">Comfort Click · Amazon UK (Chaitanya) · Amazon EU (Rakesh) · Amazon USA (Sai)</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-date" id="hdr-date"></div>
+    <div class="hdr-badge">UPDATED WEEKLY</div>
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi rd"><div class="kpi-val rd" id="k-open">0</div><div class="kpi-lbl">Open Issues</div></div>
+  <div class="kpi am"><div class="kpi-val am" id="k-prog">0</div><div class="kpi-lbl">In Progress</div></div>
+  <div class="kpi gn"><div class="kpi-val gn" id="k-resolved">0</div><div class="kpi-lbl">Resolved</div></div>
+  <div class="kpi rd"><div class="kpi-val rd" id="k-value">£0</div><div class="kpi-lbl">Value at Risk</div></div>
+  <div class="kpi gn"><div class="kpi-val gn" id="k-recovered">£0</div><div class="kpi-lbl">Value Recovered</div></div>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Category</span>
+  <button class="fbtn on" onclick="setCat('all',this)">All</button>
+  <button class="fbtn" onclick="setCat('Stranded & Defective',this)">Stranded & Defective</button>
+  <button class="fbtn" onclick="setCat('Removals & Disposals',this)">Removals & Disposals</button>
+  <button class="fbtn" onclick="setCat('Missing Inbound',this)">Missing Inbound</button>
+  <button class="fbtn" onclick="setCat('Lost & Damaged',this)">Lost & Damaged</button>
+  <div class="sep"></div>
+  <span class="filter-label">Status</span>
+  <button class="fbtn on" onclick="setSt('all',this)">All</button>
+  <button class="fbtn" onclick="setSt('Open',this)">Open</button>
+  <button class="fbtn" onclick="setSt('Raised',this)">Raised</button>
+  <button class="fbtn" onclick="setSt('In Progress',this)">In Progress</button>
+  <button class="fbtn" onclick="setSt('Resolved',this)">Resolved</button>
+</div>
+
+<div class="mkt-tabs" id="mkt-tabs"></div>
+<div class="main" id="main"></div>
+
+<script>
+const d=new Date();
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('hdr-date').textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MONS[d.getMonth()]+' '+d.getFullYear();
+
+const MARKETS=[
+  {id:'uk', name:'Amazon UK', poc:'Chaitanya', color:'#B45309', curr:'£'},
+  {id:'eu', name:'Amazon EU', poc:'Rakesh',    color:'#2563EB', curr:'€'},
+  {id:'us', name:'Amazon USA',poc:'Sai',       color:'#7C3AED', curr:'$'},
+];
+
+const CATS=['Stranded & Defective','Removals & Disposals','Missing Inbound','Lost & Damaged'];
+const CAT_COLORS={'Stranded & Defective':'#D97706','Removals & Disposals':'#DC2626','Missing Inbound':'#2563EB','Lost & Damaged':'#7C3AED'};
+
+const DATA={};
+MARKETS.forEach(function(m){
+  DATA[m.id]={cats:{}};
+  CATS.forEach(function(c){DATA[m.id].cats[c]=[];});
+});
+
+let activeMkt='all', activeCat='all', activeSt='all';
+
+function setCat(v,btn){
+  activeCat=v;
+  document.querySelectorAll('.filter-bar .fbtn').forEach(function(b){
+    if(['All','Stranded & Defective','Removals & Disposals','Missing Inbound','Lost & Damaged'].includes(b.textContent.trim()))
+      b.classList.remove('on');
+  });
+  btn.classList.add('on');
+  render();
+}
+
+function setSt(v,btn){
+  activeSt=v;
+  document.querySelectorAll('.filter-bar .fbtn').forEach(function(b){
+    if(['All','Open','Raised','In Progress','Resolved'].includes(b.textContent.trim()))
+      b.classList.remove('on');
+  });
+  btn.classList.add('on');
+  render();
+}
+
+function setMkt(v,btn){
+  activeMkt=v;
+  document.querySelectorAll('.mtab').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  render();
+}
+
+function getRows(mid,cat){
+  var rows=(DATA[mid]&&DATA[mid].cats&&DATA[mid].cats[cat])||[];
+  if(activeSt==='all') return rows;
+  return rows.filter(function(r){return r.status===activeSt;});
+}
+
+function stBadge(s){
+  if(s==='Open') return '<span class="cc-status st-open">Open</span>';
+  if(s==='Raised'||s==='In Progress') return '<span class="cc-status st-prog">'+(s||'—')+'</span>';
+  if(s==='Resolved'||s==='Closed') return '<span class="cc-status st-done">'+(s||'—')+'</span>';
+  return '<span class="cc-status" style="background:var(--bd);color:var(--tx2)">'+(s||'—')+'</span>';
+}
+
+function catCard(mkt,cat){
+  var rows=getRows(mkt.id,cat);
+  var color=CAT_COLORS[cat]||'#64748B';
+  var open=rows.filter(function(r){return r.status==='Open';}).length;
+  var prog=rows.filter(function(r){return r.status==='Raised'||r.status==='In Progress';}).length;
+  var done=rows.filter(function(r){return r.status==='Resolved'||r.status==='Closed';}).length;
+
+  var body=rows.length===0
+    ?'<div class="cc-empty"><div class="cc-empty-icon">✅</div><div class="cc-empty-txt">No '+cat.toLowerCase()+' issues</div></div>'
+    :rows.slice(0,4).map(function(r){
+        return '<div class="cc-row"><div><div class="cc-ref">'+(r.ref||r.sku||'—')+'</div><div class="cc-desc">'+(r.name||'—')+'</div></div>'+stBadge(r.status)+'</div>';
+      }).join('')+(rows.length>4?'<div style="text-align:center;padding:5px;font-size:10px;color:var(--mu)">+'+(rows.length-4)+' more</div>':'');
+
+  var badges=(open?'<span class="cc-badge rd">'+open+' Open</span>':'')
+    +(prog?'<span class="cc-badge am">'+prog+' Active</span>':'')
+    +(done?'<span class="cc-badge gn">'+done+' Done</span>':'')
+    +(!open&&!prog&&!done?'<span class="cc-badge gn">Clean ✓</span>':'');
+
+  return '<div class="cat-card">'
+    +'<div class="cc-head"><div class="cc-title-wrap"><div class="cc-bar" style="background:'+color+'"></div><div class="cc-title">'+cat+'</div></div><div class="cc-badges">'+badges+'</div></div>'
+    +'<div class="cc-body">'+body+'</div>'
+    +'</div>';
+}
+
+function mktSection(mkt){
+  var cats=activeCat==='all'?CATS:[activeCat];
+  var totalOpen=CATS.reduce(function(s,c){return s+getRows(mkt.id,c).filter(function(r){return r.status==='Open';}).length;},0);
+  var cards=cats.map(function(c){return catCard(mkt,c);}).join('');
+
+  return '<div class="mkt-section">'
+    +'<div class="mkt-head">'
+    +'<div class="mkt-dot" style="background:'+mkt.color+'"></div>'
+    +'<div class="mkt-name">'+mkt.name+'</div>'
+    +'<div class="mkt-poc">'+mkt.poc+'</div>'
+    +'<div class="mkt-curr">'+mkt.curr+'</div>'
+    +(totalOpen?'<div class="mkt-issues">'+totalOpen+' Open Issue'+(totalOpen>1?'s':'')+'</div>':'<div class="mkt-ok">All Clear ✓</div>')
+    +'</div>'
+    +'<div class="cat-grid">'+cards+'</div>'
+    +'</div>';
+}
+
+function summaryTable(){
+  function mktRow(m){
+    var open=CATS.reduce(function(s,c){return s+(getRows(m.id,c).filter(function(r){return r.status==='Open';}).length);},0);
+    var prog=CATS.reduce(function(s,c){return s+(getRows(m.id,c).filter(function(r){return r.status==='Raised'||r.status==='In Progress';}).length);},0);
+    var done=CATS.reduce(function(s,c){return s+(getRows(m.id,c).filter(function(r){return r.status==='Resolved'||r.status==='Closed';}).length);},0);
+    return '<tr>'
+      +'<td><span class="mkt-dot-sm" style="background:'+m.color+'"></span>'+m.name+'</td>'
+      +'<td>'+m.poc+'</td>'
+      +'<td class="r" style="color:'+(open?'var(--rd)':'var(--mu)')+'"><b>'+(open||'—')+'</b></td>'
+      +'<td class="r" style="color:'+(prog?'var(--gold)':'var(--mu)')+'"><b>'+(prog||'—')+'</b></td>'
+      +'<td class="r" style="color:'+(done?'var(--gn)':'var(--mu)')+'"><b>'+(done||'—')+'</b></td>'
+      +'<td class="r"><b>'+(open+prog+done||'—')+'</b></td>'
+      +'</tr>';
+  }
+  return '<div class="summary-box">'
+    +'<div class="sb-head"><div class="sb-title">💰 Reimbursements Summary — All Markets</div><div class="sb-sub">Amazon UK · EU · USA · Updated weekly</div></div>'
+    +'<table class="sum-tbl"><thead><tr><th>Market</th><th>POC</th><th class="r">Open</th><th class="r">Active</th><th class="r">Resolved</th><th class="r">Total</th></tr></thead>'
+    +'<tbody>'+MARKETS.map(mktRow).join('')+'</tbody></table></div>';
+}
+
+function buildTabs(){
+  var html='<div class="mtab '+(activeMkt==='all'?'on':'')+'" onclick="setMkt(\'all\',this)">All Markets</div>';
+  MARKETS.forEach(function(m){
+    var cnt=CATS.reduce(function(s,c){return s+(DATA[m.id].cats[c]||[]).length;},0);
+    html+='<div class="mtab '+(activeMkt===m.id?'on':'')+'" onclick="setMkt(\''+m.id+'\',this)" style="'+(activeMkt===m.id?'border-bottom-color:'+m.color+';color:'+m.color:'')+'">'+m.name+(cnt?'<span class="mtab-cnt">'+cnt+'</span>':'')+'</div>';
+  });
+  document.getElementById('mkt-tabs').innerHTML=html;
+}
+
+function updateKPIs(){
+  var open=0,prog=0,done=0;
+  MARKETS.forEach(function(m){
+    CATS.forEach(function(c){
+      var rows=DATA[m.id].cats[c]||[];
+      open+=rows.filter(function(r){return r.status==='Open';}).length;
+      prog+=rows.filter(function(r){return r.status==='Raised'||r.status==='In Progress';}).length;
+      done+=rows.filter(function(r){return r.status==='Resolved'||r.status==='Closed';}).length;
+    });
+  });
+  document.getElementById('k-open').textContent=open;
+  document.getElementById('k-prog').textContent=prog;
+  document.getElementById('k-resolved').textContent=done;
+  document.getElementById('k-value').textContent='£0';
+  document.getElementById('k-recovered').textContent='£0';
+}
+
+function render(){
+  buildTabs();
+  updateKPIs();
+  var mkts=activeMkt==='all'?MARKETS:MARKETS.filter(function(m){return m.id===activeMkt;});
+  var hasData=MARKETS.some(function(m){return CATS.some(function(c){return (DATA[m.id].cats[c]||[]).length>0;});});
+  var html=summaryTable();
+  if(!hasData){
+    html+='<div class="ready-notice">'
+      +'<div class="ready-icon">💰</div>'
+      +'<h3>Ready for Live Data</h3>'
+      +'<p>All 3 Amazon reimbursement files are built and ready to upload to Google Drive.<br>Connect via Google Sheets API to track open claims, value at risk, and recovery progress across UK, EU and USA.</p>'
+      +'<div class="api-badge">GOOGLE SHEETS API — LIVE FROM JULY 2026</div>'
+      +'<div class="file-list"><div class="file-chip">REIMB_Amazon_UK.xlsx</div><div class="file-chip">REIMB_Amazon_EU.xlsx</div><div class="file-chip">REIMB_Amazon_USA.xlsx</div></div>'
+      +'</div>';
+  } else {
+    mkts.forEach(function(m){html+=mktSection(m);});
+  }
+  document.getElementById('main').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>

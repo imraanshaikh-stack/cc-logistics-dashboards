@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comfort Click — Inventory Management</title>
+<style>
+  :root{
+    --bg:#0F1729;--sf:#1A2540;--bd:#2A3A5C;--tx:#E8EDF5;--tx2:#8B9DC3;
+    --gold:#F59E0B;--gold2:#1E2D4A;--gold3:#FBBF24;--gold4:#FCD34D;
+    --gn:#10B981;--gn2:#0D2A1F;--am:#F59E0B;--am2:#1E2A10;
+    --rd:#EF4444;--rd2:#2A1515;--mu:#4A5A7A;
+    --fm:'SF Mono','Fira Code','Consolas',monospace;
+    --radius:10px;--shadow:0 2px 8px rgba(0,0,0,.3);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Arial,sans-serif;font-size:13px;min-height:100vh;}
+
+  /* ── Header ── */
+  .hdr{background:linear-gradient(135deg,#0A1628 0%,#1A2F5A 50%,#1E3A6E 100%);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .hdr-left{display:flex;align-items:center;gap:14px;}
+  .hdr-icon{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .hdr-title{font-size:16px;font-weight:800;color:#fff;letter-spacing:.2px;}
+  .hdr-sub{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px;}
+  .hdr-right{text-align:right;}
+  .hdr-date{font-size:12px;color:rgba(255,255,255,.9);font-family:var(--fm);}
+  .hdr-badge{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;margin-top:4px;letter-spacing:.5px;}
+
+  /* ── KPI Strip ── */
+  .kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:2px solid var(--bd);}
+  .kpi{background:var(--sf);padding:18px 24px;border-right:1px solid var(--bd);position:relative;overflow:hidden;}
+  .kpi:last-child{border-right:none;}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .kpi.rd::before{background:var(--rd);}
+  .kpi.am::before{background:var(--gold3);}
+  .kpi.gn::before{background:var(--gn);}
+  .kpi.gold::before{background:var(--gold);}
+  .kpi.nu::before{background:var(--bd);}
+  .kpi-val{font-size:28px;font-weight:800;font-family:var(--fm);line-height:1;}
+  .kpi-val.rd{color:var(--rd);}
+  .kpi-val.am{color:var(--gold);}
+  .kpi-val.gn{color:var(--gn);}
+  .kpi-val.gold{color:var(--gold);}
+  .kpi-lbl{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.8px;margin-top:5px;font-weight:600;}
+
+  /* ── Filter Bar ── */
+  .filter-bar{background:var(--sf);border-bottom:1px solid var(--bd);padding:0 32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:48px;}
+  .filter-label{font-size:10px;color:var(--tx2);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-right:2px;}
+  .fbtn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--bd);background:transparent;color:var(--tx2);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .fbtn:hover{color:var(--gold);border-color:var(--gold);}
+  .fbtn.on{background:var(--gold);color:#fff;border-color:var(--gold);}
+  .sep{width:1px;height:22px;background:var(--bd);margin:0 6px;}
+
+  /* ── Warehouse Tabs ── */
+  .wh-tabs{background:var(--sf);border-bottom:2px solid var(--bd);padding:0 32px;display:flex;align-items:center;overflow-x:auto;gap:0;}
+  .wtab{padding:13px 16px 11px;font-size:11px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--tx2);white-space:nowrap;transition:all .15s;letter-spacing:.2px;}
+  .wtab:hover{color:var(--tx);}
+  .wtab.on{color:var(--gold);border-bottom-color:var(--gold);}
+  .wtab-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:16px;background:var(--rd2);color:var(--rd);border-radius:8px;font-size:9px;padding:0 5px;margin-left:5px;font-weight:800;}
+  .wtab.on .wtab-cnt{background:var(--gold);color:#fff;}
+  .grp-div{padding:0 10px;font-size:9px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.8px;border-left:1px solid var(--bd);border-right:1px solid var(--bd);margin:8px 4px;display:flex;align-items:center;}
+
+  /* ── Main ── */
+  .main{padding:28px 32px;}
+
+  /* ── Summary Table ── */
+  .summary-box{background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;margin-bottom:28px;box-shadow:var(--shadow);}
+  .sb-head{padding:16px 22px;border-bottom:1px solid var(--bd);background:linear-gradient(135deg,#1A2F5A,#1A2540);display:flex;align-items:center;justify-content:space-between;}
+  .sb-title{font-size:13px;font-weight:800;color:var(--gold3);}
+  .sb-sub{font-size:11px;color:var(--tx2);}
+  table.sum-tbl{width:100%;border-collapse:collapse;}
+  table.sum-tbl th{background:var(--bg);color:var(--tx2);font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:9px 20px;text-align:left;border-bottom:1px solid var(--bd);font-weight:700;}
+  table.sum-tbl th.r{text-align:right;}
+  table.sum-tbl td{padding:10px 20px;border-bottom:1px solid var(--bd);font-size:12px;background:var(--sf);}
+  table.sum-tbl td.r{text-align:right;font-family:var(--fm);}
+  table.sum-tbl tr:last-child td{border-bottom:none;}
+  table.sum-tbl tr:hover td{background:#1E2E4A;}
+  .wdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;}
+  .grp-row td{background:#0D1520!important;font-size:10px;font-weight:800;color:var(--tx2);text-transform:uppercase;letter-spacing:.7px;padding:6px 20px!important;}
+
+  /* ── Warehouse Section ── */
+  .wh-section{margin-bottom:32px;}
+  .wh-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:16px 20px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow);}
+  .wh-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .wh-name{font-size:15px;font-weight:800;}
+  .wh-poc{font-size:11px;color:var(--tx2);background:var(--gold2);color:var(--gold3);padding:3px 10px;border-radius:8px;font-weight:700;}
+  .wh-group{font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.6px;}
+  .wh-ok{background:var(--gn2);color:var(--gn);font-size:10px;font-weight:700;padding:4px 14px;border-radius:20px;margin-left:auto;border:1px solid #A7F3D0;}
+  .wh-issues{background:var(--rd2);color:var(--rd);font-size:10px;font-weight:700;padding:4px 14px;border-radius:20px;margin-left:auto;border:1px solid #FECACA;}
+
+  /* ── Issue Cards ── */
+  .issue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .issue-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .2s;}
+  .issue-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.12);}
+  .ic-head{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);}
+  .ic-head-left{display:flex;align-items:center;gap:8px;}
+  .ic-bar{width:3px;height:20px;border-radius:2px;flex-shrink:0;}
+  .ic-title{font-size:12px;font-weight:800;color:var(--tx);}
+  .ic-counts{display:flex;gap:5px;}
+  .ic-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;border:1px solid;}
+  .ic-badge.rd{background:var(--rd2);color:var(--rd);border-color:#FECACA;}
+  .ic-badge.am{background:var(--am2);color:var(--am);border-color:#FCD34D;}
+  .ic-badge.gn{background:var(--gn2);color:var(--gn);border-color:#A7F3D0;}
+  .ic-body{padding:10px 15px;}
+  .ic-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);}
+  .ic-row:last-child{border-bottom:none;}
+  .ic-sku{font-family:var(--fm);font-size:10px;color:var(--gold);font-weight:700;}
+  .ic-name{color:var(--tx2);font-size:10px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}
+  .ic-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;}
+  .st-open{background:var(--rd2);color:var(--rd);}
+  .st-prog{background:var(--am2);color:var(--am);}
+  .st-done{background:var(--gn2);color:var(--gn);}
+  .ic-empty{text-align:center;padding:22px 16px;color:var(--mu);}
+  .ic-empty-icon{font-size:24px;margin-bottom:6px;}
+  .ic-empty-txt{font-size:11px;}
+
+  /* ── Ready Notice ── */
+  .ready-notice{background:var(--sf);border:2px dashed var(--bd);border-radius:14px;padding:48px 32px;text-align:center;margin-top:4px;}
+  .ready-icon{font-size:40px;margin-bottom:16px;}
+  .ready-notice h3{color:var(--gold3);font-size:18px;font-weight:800;margin-bottom:10px;}
+  .ready-notice p{font-size:13px;color:var(--tx2);line-height:1.8;max-width:480px;margin:0 auto;}
+  .api-badge{display:inline-block;background:linear-gradient(135deg,#92400E,#B45309);color:#fff;font-size:10px;font-weight:700;padding:6px 18px;border-radius:20px;margin-top:18px;letter-spacing:.8px;box-shadow:0 2px 6px rgba(180,83,9,.3);}
+  .file-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;}
+  .file-chip{background:var(--gold2);color:var(--gold3);font-size:10px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid #FCD34D;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-icon">📦</div>
+    <div>
+      <div class="hdr-title">INVENTORY MANAGEMENT</div>
+      <div class="hdr-sub">Comfort Click · 11 Warehouses · Amazon UK/EU/USA · Omnipack · Bring · Hive FR/IT/ES · FNL · OBL · Westbound</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-date" id="hdr-date"></div>
+    <div class="hdr-badge">UPDATED EVERY FRIDAY</div>
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi rd"><div class="kpi-val rd" id="k-open">0</div><div class="kpi-lbl">Open Issues</div></div>
+  <div class="kpi am"><div class="kpi-val am" id="k-prog">0</div><div class="kpi-lbl">In Progress</div></div>
+  <div class="kpi gn"><div class="kpi-val gn" id="k-done">0</div><div class="kpi-lbl">Resolved This Week</div></div>
+  <div class="kpi rd"><div class="kpi-val rd" id="k-overdue">0</div><div class="kpi-lbl">Overdue Actions</div></div>
+  <div class="kpi gold"><div class="kpi-val gold" id="k-wh">0/11</div><div class="kpi-lbl">Warehouses Updated</div></div>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Issue Type</span>
+  <button class="fbtn on" onclick="setIssue('all',this)">All Issues</button>
+  <button class="fbtn" onclick="setIssue('Overstocked',this)">Overstocked</button>
+  <button class="fbtn" onclick="setIssue('Near Expiry',this)">Near Expiry</button>
+  <button class="fbtn" onclick="setIssue('Expired',this)">Expired</button>
+  <button class="fbtn" onclick="setIssue('Defective',this)">Defective</button>
+  <button class="fbtn" onclick="setIssue('Stranded',this)">Stranded</button>
+  <button class="fbtn" onclick="setIssue('Returns',this)">Returns</button>
+  <button class="fbtn" onclick="setIssue('Disposal',this)">Disposal</button>
+  <button class="fbtn" onclick="setIssue('Reconciliation',this)">Reconciliation</button>
+  <div class="sep"></div>
+  <span class="filter-label">Status</span>
+  <button class="fbtn on" onclick="setStatus('all',this)">All</button>
+  <button class="fbtn" onclick="setStatus('Open',this)">Open</button>
+  <button class="fbtn" onclick="setStatus('In Progress',this)">In Progress</button>
+  <button class="fbtn" onclick="setStatus('Resolved',this)">Resolved</button>
+</div>
+
+<div class="wh-tabs" id="wh-tabs"></div>
+<div class="main" id="main"></div>
+
+<script>
+const d=new Date();
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('hdr-date').textContent=`${DAYS[d.getDay()]} ${d.getDate()} ${MONS[d.getMonth()]} ${d.getFullYear()}`;
+
+const WH=[
+  {id:'amz-uk', name:'Amazon UK',  poc:'Chaitanya',group:'Amazon',color:'#B45309',is_amazon:true},
+  {id:'amz-eu', name:'Amazon EU',  poc:'Rakesh',   group:'Amazon',color:'#2563EB',is_amazon:true},
+  {id:'amz-usa',name:'Amazon USA', poc:'Sai',      group:'Amazon',color:'#7C3AED',is_amazon:true},
+  {id:'op',     name:'Omnipack',   poc:'Imran',    group:'3PL',   color:'#DC2626',is_amazon:false},
+  {id:'bring',  name:'Bring',      poc:'Imran',    group:'3PL',   color:'#059669',is_amazon:false},
+  {id:'hfr',    name:'Hive FR',    poc:'Imran',    group:'3PL',   color:'#0891B2',is_amazon:false},
+  {id:'hit',    name:'Hive IT',    poc:'Juned',    group:'3PL',   color:'#065F46',is_amazon:false},
+  {id:'hes',    name:'Hive ES',    poc:'Sanjay',   group:'3PL',   color:'#9D174D',is_amazon:false},
+  {id:'fnl',    name:'FNL',        poc:'Sanjay',   group:'3PL',   color:'#7C3AED',is_amazon:false},
+  {id:'obl',    name:'OBL',        poc:'Juned',    group:'3PL',   color:'#92400E',is_amazon:false},
+  {id:'wb',     name:'Westbound',  poc:'Juned',    group:'3PL',   color:'#D97706',is_amazon:false},
+];
+
+const ISSUE_COLORS={
+  'Overstocked':'#D97706','Near Expiry':'#F59E0B','Expired':'#DC2626',
+  'Defective':'#B91C1C','Stranded':'#7C3AED','Returns':'#2563EB',
+  'Disposal':'#64748B','Reconciliation':'#065F46'
+};
+
+const DATA={};
+WH.forEach(w=>{
+  const issues=w.is_amazon
+    ?['Overstocked','Expired','Defective','Stranded','Returns','Disposal']
+    :['Overstocked','Near Expiry','Expired','Defective','Returns','Disposal','Reconciliation'];
+  DATA[w.id]={issues:{}};
+  issues.forEach(i=>{DATA[w.id].issues[i]=[];});
+});
+
+let activeWH='all', activeIssue='all', activeStatus='all';
+
+function setIssue(v,btn){
+  activeIssue=v;
+  document.querySelectorAll('.filter-bar .fbtn').forEach(b=>{
+    const t=b.textContent.trim();
+    const isIssueBtn=['All Issues','Overstocked','Near Expiry','Expired','Defective','Stranded','Returns','Disposal','Reconciliation'].includes(t);
+    if(isIssueBtn) b.classList.remove('on');
+  });
+  btn.classList.add('on');
+  render();
+}
+
+function setStatus(v,btn){
+  activeStatus=v;
+  document.querySelectorAll('.filter-bar .fbtn').forEach(b=>{
+    const t=b.textContent.trim();
+    if(['All','Open','In Progress','Resolved'].includes(t)) b.classList.remove('on');
+  });
+  btn.classList.add('on');
+  render();
+}
+
+function setWH(v,btn){
+  activeWH=v;
+  document.querySelectorAll('.wtab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+
+function getRows(wid,issue){
+  const rows=(DATA[wid]&&DATA[wid].issues&&DATA[wid].issues[issue])||[];
+  return activeStatus==='all'?rows:rows.filter(r=>r.status===activeStatus);
+}
+
+function statusBadge(s){
+  if(s==='Open') return '<span class="ic-status st-open">Open</span>';
+  if(s==='In Progress') return '<span class="ic-status st-prog">In Progress</span>';
+  if(s==='Resolved') return '<span class="ic-status st-done">Resolved</span>';
+  return '<span class="ic-status" style="background:#f1f5f9;color:#64748b">'+(s||'—')+'</span>';
+}
+
+function issueCard(wh,issue){
+  const rows=getRows(wh.id,issue);
+  const color=ISSUE_COLORS[issue]||'#64748B';
+  const open=rows.filter(r=>r.status==='Open').length;
+  const prog=rows.filter(r=>r.status==='In Progress').length;
+  const done=rows.filter(r=>r.status==='Resolved').length;
+
+  const body=rows.length===0
+    ?'<div class="ic-empty"><div class="ic-empty-icon">✅</div><div class="ic-empty-txt">No '+issue.toLowerCase()+' issues</div></div>'
+    :rows.slice(0,5).map(r=>`
+      <div class="ic-row">
+        <div><div class="ic-sku">${r.sku||'—'}</div><div class="ic-name">${r.name||'—'}</div></div>
+        ${statusBadge(r.status)}
+      </div>`).join('')+(rows.length>5?'<div style="text-align:center;padding:6px;font-size:10px;color:var(--mu)">+'+(rows.length-5)+' more rows</div>':'');
+
+  const badges=(open?'<span class="ic-badge rd">'+open+' Open</span>':'')
+    +(prog?'<span class="ic-badge am">'+prog+' In Prog</span>':'')
+    +(done?'<span class="ic-badge gn">'+done+' Done</span>':'')
+    +(!open&&!prog&&!done?'<span class="ic-badge gn">Clean ✓</span>':'');
+
+  return '<div class="issue-card">'
+    +'<div class="ic-head"><div class="ic-head-left"><div class="ic-bar" style="background:'+color+'"></div><div class="ic-title">'+issue+'</div></div><div class="ic-counts">'+badges+'</div></div>'
+    +'<div class="ic-body">'+body+'</div>'
+    +'</div>';
+}
+
+function whSection(wh){
+  const issues=Object.keys(DATA[wh.id].issues);
+  const filtered=activeIssue==='all'?issues:issues.filter(i=>i===activeIssue);
+  const totalOpen=issues.reduce(function(s,i){return s+getRows(wh.id,i).filter(function(r){return r.status==='Open';}).length;},0);
+  const cards=filtered.map(function(i){return issueCard(wh,i);}).join('');
+
+  return '<div class="wh-section">'
+    +'<div class="wh-head">'
+    +'<div class="wh-dot" style="background:'+wh.color+'"></div>'
+    +'<div class="wh-name">'+wh.name+'</div>'
+    +'<div class="wh-poc">'+wh.poc+'</div>'
+    +'<div class="wh-group">'+wh.group+'</div>'
+    +(totalOpen?'<div class="wh-issues">'+totalOpen+' Open Issue'+(totalOpen>1?'s':'')+'</div>':'<div class="wh-ok">All Clear ✓</div>')
+    +'</div>'
+    +'<div class="issue-grid">'+cards+'</div>'
+    +'</div>';
+}
+
+function summaryTable(){
+  const amzWH=WH.filter(function(w){return w.group==='Amazon';});
+  const tplWH=WH.filter(function(w){return w.group==='3PL';});
+
+  function whRow(w){
+    const issues=Object.keys(DATA[w.id].issues);
+    const open=issues.reduce(function(s,i){return s+getRows(w.id,i).filter(function(r){return r.status==='Open';}).length;},0);
+    const prog=issues.reduce(function(s,i){return s+getRows(w.id,i).filter(function(r){return r.status==='In Progress';}).length;},0);
+    const done=issues.reduce(function(s,i){return s+getRows(w.id,i).filter(function(r){return r.status==='Resolved';}).length;},0);
+    const total=open+prog+done;
+    return '<tr>'
+      +'<td><span class="wdot" style="background:'+w.color+'"></span>'+w.name+'</td>'
+      +'<td>'+w.poc+'</td>'
+      +'<td class="r" style="color:'+(open?'var(--rd)':'var(--mu)')+'"><b>'+(open||'—')+'</b></td>'
+      +'<td class="r" style="color:'+(prog?'var(--am)':'var(--mu)')+'"><b>'+(prog||'—')+'</b></td>'
+      +'<td class="r" style="color:'+(done?'var(--gn)':'var(--mu)')+'"><b>'+(done||'—')+'</b></td>'
+      +'<td class="r"><b>'+(total||'—')+'</b></td>'
+      +'</tr>';
+  }
+
+  const amzRows=amzWH.map(whRow).join('');
+  const tplRows=tplWH.map(whRow).join('');
+
+  return '<div class="summary-box">'
+    +'<div class="sb-head"><div class="sb-title">📊 Weekly Inventory Summary</div><div class="sb-sub">All warehouses · Updated every Friday</div></div>'
+    +'<table class="sum-tbl"><thead><tr><th>Warehouse</th><th>POC</th><th class="r">Open</th><th class="r">In Progress</th><th class="r">Resolved</th><th class="r">Total</th></tr></thead>'
+    +'<tbody>'
+    +'<tr class="grp-row"><td colspan="6">Amazon Warehouses</td></tr>'+amzRows
+    +'<tr class="grp-row"><td colspan="6">3PL Partners</td></tr>'+tplRows
+    +'</tbody></table></div>';
+}
+
+function buildTabs(){
+  const groups={Amazon:[],['3PL']:[]};
+  WH.forEach(function(w){groups[w.group].push(w);});
+  let html='<div class="wtab '+(activeWH==='all'?'on':'')+'" onclick="setWH(\'all\',this)">All Warehouses</div>';
+  Object.entries(groups).forEach(function(entry){
+    const grp=entry[0], whs=entry[1];
+    html+='<div class="grp-div">'+grp+'</div>';
+    whs.forEach(function(w){
+      const cnt=Object.values(DATA[w.id].issues).reduce(function(s,r){return s+r.length;},0);
+      const isOn=activeWH===w.id;
+      html+='<div class="wtab '+(isOn?'on':'')+'" onclick="setWH(\''+w.id+'\',this)" style="'+(isOn?'border-bottom-color:'+w.color+';color:'+w.color:'')+'">'+w.name+(cnt?'<span class="wtab-cnt">'+cnt+'</span>':'')+'</div>';
+    });
+  });
+  document.getElementById('wh-tabs').innerHTML=html;
+}
+
+function updateKPIs(){
+  let open=0,prog=0,done=0;
+  WH.forEach(function(w){
+    Object.values(DATA[w.id].issues).forEach(function(rows){
+      open+=rows.filter(function(r){return r.status==='Open';}).length;
+      prog+=rows.filter(function(r){return r.status==='In Progress';}).length;
+      done+=rows.filter(function(r){return r.status==='Resolved';}).length;
+    });
+  });
+  document.getElementById('k-open').textContent=open;
+  document.getElementById('k-prog').textContent=prog;
+  document.getElementById('k-done').textContent=done;
+  document.getElementById('k-overdue').textContent=0;
+  document.getElementById('k-wh').textContent='0/11';
+}
+
+function render(){
+  buildTabs();
+  updateKPIs();
+  const whs=activeWH==='all'?WH:WH.filter(function(w){return w.id===activeWH;});
+  const hasData=WH.some(function(w){return Object.values(DATA[w.id].issues).some(function(r){return r.length>0;});});
+  let html=summaryTable();
+  if(!hasData){
+    const chips=WH.map(function(w){return '<div class="file-chip">INV_'+w.name.replace(/ /g,'_')+'.xlsx</div>';}).join('');
+    html+='<div class="ready-notice">'
+      +'<div class="ready-icon">📋</div>'
+      +'<h3>Ready for Live Data</h3>'
+      +'<p>All 11 warehouse inventory files are built and ready to upload to Google Drive.<br>Connect via Google Sheets API to see live inventory issues, open actions, and reconciliation data across all warehouses.</p>'
+      +'<div class="api-badge">GOOGLE SHEETS API — LIVE FROM JULY 2026</div>'
+      +'<div class="file-list">'+chips+'</div>'
+      +'</div>';
+  } else {
+    whs.forEach(function(w){html+=whSection(w);});
+  }
+  document.getElementById('main').innerHTML=html;
+}
+
+render();
+</script>
+</body>
+</html>

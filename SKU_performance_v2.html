@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SKU Performance — Comfort Click</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --navy:#0F172A;--navy2:#1E293B;
+  --bg:#F8F7F4;--sf:#FFFFFF;--bd:#E8E4DC;--bd2:#F0EDE6;
+  --tx:#0F172A;--tx2:#1E293B;--mu:#64748B;--mu2:#94A3B8;
+  --ac:#059669;--ac2:#ECFDF5;--ac3:#A7F3D0;
+  --gn:#059669;--gn2:#ECFDF5;--gn3:#A7F3D0;
+  --am:#D97706;--am2:#FFFBEB;--am3:#FDE68A;
+  --rd:#DC2626;--rd2:#FEF2F2;--rd3:#FECACA;
+  --bl:#2563EB;--bl2:#EFF6FF;--bl3:#BFDBFE;
+  --cy:#0891B2;--pu:#7C3AED;
+  --ff:'Inter',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);min-height:100vh}
+.hdr{background:var(--navy);padding:0 32px;display:flex;align-items:stretch;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.hdr-l{display:flex;align-items:center;gap:16px;padding:14px 0}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.brand-col{display:flex;flex-direction:column;gap:1px}
+.brand-sm{font-size:9px;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.15em;text-transform:uppercase;font-family:var(--fm)}
+.brand-lg{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.03em}
+.brand-lg em{color:var(--ac);font-style:normal}
+.hdr-divider{width:1px;background:rgba(255,255,255,.08);height:28px;margin:0 4px}
+.hdr-r{display:flex;align-items:center;gap:10px;padding:14px 0}
+.month-wrap{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:3px}
+.m-btn{font-size:11px;font-family:var(--fm);font-weight:600;padding:5px 13px;border-radius:6px;border:none;background:transparent;color:rgba(255,255,255,.3);cursor:pointer;transition:all .15s}
+.m-btn:hover{color:rgba(255,255,255,.7)}
+.m-btn.on{background:var(--ac);color:#fff}
+.hdr-date{font-size:10px;font-family:var(--fm);color:rgba(255,255,255,.2)}
+.upload-btn{display:flex;align-items:center;gap:6px;font-size:11px;font-family:var(--fm);padding:8px 18px;border-radius:8px;background:var(--ac);color:#fff;border:none;cursor:pointer;font-weight:700;transition:all .15s}
+.upload-btn:hover{background:#047857;transform:translateY(-1px)}
+.kpi-strip{background:var(--navy2);display:grid;gap:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.kc{padding:18px 24px;border-right:1px solid rgba(255,255,255,.06);transition:background .15s}
+.kc:last-child{border-right:none}
+.kc:hover{background:rgba(255,255,255,.03)}
+.kc-lbl{font-size:9px;font-weight:700;font-family:var(--fm);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:8px}
+.kc-val{font-size:34px;font-weight:800;letter-spacing:-.06em;line-height:1;margin-bottom:6px;color:#fff}
+.kc-sub{font-size:11px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kc-pill{font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:4px;font-weight:700}
+.nav-tabs{background:var(--sf);border-bottom:2px solid var(--bd);padding:0 32px;display:flex;overflow-x:auto}
+.ntab{display:flex;align-items:center;gap:7px;padding:14px 20px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--tx2);transition:all .15s;white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:-.01em}
+.ntab:hover{color:var(--tx);background:var(--bd2)}
+.ntab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.ntab-count{font-size:10px;font-family:var(--fm);font-weight:600;padding:2px 7px;border-radius:10px;background:var(--bd2);color:var(--tx)}
+.ntab.on .ntab-count{background:var(--ac2);color:var(--ac)}
+.ntab-div{width:1px;background:var(--bd);margin:10px 6px;flex-shrink:0}
+.panel{display:none}
+.panel.on{display:block}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px 32px 0}
+.krc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px 22px;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.krc-lbl{font-size:10px;font-weight:700;font-family:var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.krc-val{font-size:32px;font-weight:800;letter-spacing:-.05em;margin-bottom:5px;line-height:1}
+.krc-target{font-size:11px;color:var(--tx2);margin-bottom:8px}
+.krc-pill{font-size:10px;font-family:var(--fm);padding:3px 10px;border-radius:5px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.sbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 32px;padding:12px 18px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.slbl{font-size:9px;font-weight:700;font-family:var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--tx);margin-right:6px}
+.schip{display:flex;align-items:center;gap:5px;font-size:11px;font-family:var(--fm);padding:4px 12px;border-radius:20px;border:1px solid;font-weight:700}
+.pipeline{display:grid;gap:10px;margin:0 32px 16px}
+.pip-cell{text-align:center;padding:12px 8px;border-radius:10px;border:1px solid var(--bd);background:var(--sf)}
+.pip-val{font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1;font-family:var(--fm)}
+.pip-lbl{font-size:9px;font-weight:700;font-family:var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--tx);margin-top:5px}
+.content{padding:0 32px 60px}
+.search-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.search-wrap{position:relative;flex:0 0 320px}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:16px;pointer-events:none}
+.fsrch{width:100%;padding:10px 12px 10px 36px;background:var(--sf);border:1.5px solid var(--bd);border-radius:10px;font-family:var(--fm);font-size:11px;color:var(--tx);outline:none;transition:all .15s}
+.fsrch:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(5,150,105,.1)}
+.fcnt{font-size:11px;font-family:var(--fm);color:var(--tx);font-weight:500}
+.twrap{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;overflow-x:auto;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bd2)}
+th{padding:12px 14px;text-align:left;font-size:9px;font-family:var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--tx);font-weight:700;border-bottom:1.5px solid var(--bd);white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:12px 14px;border-bottom:1px solid var(--bd2);font-size:12px;vertical-align:middle;color:var(--tx)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFAF8}
+.ref{font-weight:700;color:var(--ac);font-family:var(--fm);font-size:11px}
+.mono{font-family:var(--fm);font-size:11px;color:var(--tx)}
+.fw{font-weight:700;color:var(--tx)}
+.sbadge{font-size:10px;font-family:var(--fm);padding:3px 10px;border-radius:20px;font-weight:700;border:1px solid;white-space:nowrap}
+.obadge{font-size:10px;font-family:var(--fm);padding:2px 9px;border-radius:5px;font-weight:600;white-space:nowrap}
+.tbadge{font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:5px;background:var(--bd2);border:1px solid var(--bd);color:var(--tx);font-weight:600}
+.sla-ok{color:var(--gn);font-weight:800;font-size:14px}
+.sla-bad{color:var(--rd);font-weight:800;font-size:14px}
+.sla-na{color:var(--tx2);font-size:12px}
+.td-fast{color:var(--gn);font-weight:700;font-family:var(--fm)}
+.td-mid{color:var(--am);font-weight:700;font-family:var(--fm)}
+.td-slow{color:var(--rd);font-weight:700;font-family:var(--fm)}
+.disc-bad{color:var(--rd);font-weight:700;font-family:var(--fm)}
+.pager{display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid var(--bd);background:var(--bd2);font-family:var(--fm);font-size:11px;color:var(--tx);border-radius:0 0 14px 14px}
+.pager button{background:var(--sf);border:1.5px solid var(--bd);color:var(--tx);padding:6px 16px;border-radius:8px;cursor:pointer;font-family:var(--fm);font-size:11px;font-weight:600;transition:all .12s}
+.pager button:hover{border-color:var(--ac);color:var(--ac)}
+.pager button:disabled{opacity:.3;cursor:default}
+.empty{text-align:center;padding:52px;color:var(--tx2);font-size:12px;font-family:var(--fm)}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:14px}
+.box-head{padding:14px 20px;border-bottom:1px solid var(--bd);background:var(--bd2);display:flex;align-items:center;justify-content:space-between}
+.box-title{font-size:13px;font-weight:700;color:var(--tx)}
+.box-sub{font-size:10px;font-family:var(--fm);color:var(--tx2)}
+
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:220px;background:var(--sf);border-right:1px solid var(--bd);flex-shrink:0;overflow-y:auto;position:sticky;top:56px;height:calc(100vh - 56px)}
+.sb-sec{padding:8px 0}
+.sb-grp{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx);font-family:var(--fm);padding:12px 18px 6px;display:flex;align-items:center;gap:8px}
+.sb-grp::after{content:'';flex:1;height:1px;background:var(--bd)}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;border-left:3px solid transparent;transition:all .12s}
+.sb-item:hover{background:var(--bd2)}
+.sb-item.on{background:var(--ac2);border-left-color:var(--ac)}
+.sb-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sb-name{font-size:12px;font-weight:600;color:var(--tx)}
+.sb-item.on .sb-name{color:var(--ac)}
+.sb-meta{font-size:10px;font-family:var(--fm);color:var(--tx2);margin-top:1px}
+.sb-rag{width:8px;height:8px;border-radius:50%;margin-left:auto;flex-shrink:0}
+.main-area{flex:1;min-width:0}
+.loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .18s;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.lc:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-2px)}
+.lc-accent{height:4px}
+.lc-body{padding:16px 18px}
+.lc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.lc-name{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.lc-group{font-size:9px;font-family:var(--fm);color:var(--tx2);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;font-weight:600}
+.lc-rag{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--bd);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.stat-cell{background:var(--sf);padding:10px 6px;text-align:center}
+.stat-pct{font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat-n{font-size:10px;font-family:var(--fm);color:var(--tx2);margin-top:2px;font-weight:600}
+.stat-lbl{font-size:8px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--tx);margin-top:4px;font-weight:700}
+.lc-prog{height:4px;background:var(--bd);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.lc-pf{height:100%;border-radius:2px}
+.lc-foot{font-size:10px;font-family:var(--fm);color:var(--tx);display:flex;justify-content:space-between;font-weight:500}
+.loc-hdr{padding:22px 32px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-family:var(--fm);padding:6px 12px;border-radius:7px;background:var(--bd2);border:1px solid var(--bd);color:var(--tx);cursor:pointer;font-weight:600;transition:all .12s;margin-bottom:12px}
+.back-btn:hover{border-color:var(--ac);color:var(--ac)}
+.loc-hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.loc-hdr-name{font-size:24px;font-weight:800;letter-spacing:-.04em}
+.loc-hdr-badge{font-size:10px;font-family:var(--fm);padding:5px 14px;border-radius:20px;background:var(--bd2);border:1px solid var(--bd);color:var(--tx);font-weight:600}
+.loc-stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.lss{background:var(--bd2);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;border-left:4px solid}
+.lss-val{font-size:26px;font-weight:800;letter-spacing:-.05em;line-height:1;font-family:var(--fm)}
+.lss-pct{font-size:13px;font-family:var(--fm);font-weight:700;margin-top:3px}
+.lss-lbl{font-size:9px;font-family:var(--fm);color:var(--tx);text-transform:uppercase;letter-spacing:.09em;margin-top:6px;font-weight:700}
+.loc-tabs{background:var(--sf);border-bottom:2px solid var(--bd);padding:0 32px;display:flex}
+.ltab{padding:12px 18px 10px;font-size:12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--tx2);transition:all .15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ltab:hover{color:var(--tx)}
+.ltab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.lcnt{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--bd2);font-family:var(--fm);font-weight:700;color:var(--tx)}
+.ltab.on .lcnt{background:var(--ac);color:#fff}
+.sbadge{font-size:10px;font-family:var(--fm);padding:3px 10px;border-radius:20px;font-weight:700;border:1px solid;white-space:nowrap}
+.intag{font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:5px;background:var(--ac2);color:var(--ac);border:1px solid var(--ac3);font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="logo">CC</div>
+    <div class="brand-col">
+      <div class="brand-sm">Comfort Click</div>
+      <div class="brand-lg">SKU <em>Performance</em></div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span style="font-size:10px;font-family:var(--fm);color:rgba(255,255,255,.25)">312 SKUs · 13 locations · Live · 17/06/2026</span>
+    <button class="upload-btn">↑ Upload CC Panel</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area" id="main"></div>
+</div>
+
+<script>
+const D={"locations":[
+{"id":"amz-uk","name":"Amazon UK","group":"Amazon","color":"#D97706","has_velocity":true,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"amz-eu","name":"Amazon EU","group":"Amazon","color":"#2563EB","has_velocity":true,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"amz-usa","name":"Amazon USA","group":"Amazon","color":"#7C3AED","has_velocity":true,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"so","name":"Sevenoaks","group":"Hubs","color":"#059669","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"wb","name":"Westbound","group":"Hubs","color":"#D97706","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"sb","name":"ShipBob","group":"Hubs","color":"#7C3AED","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"op","name":"Omnipack","group":"3PLs","color":"#DC2626","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"hive-fr","name":"Hive FR","group":"3PLs","color":"#0891B2","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"hive-it","name":"Hive IT","group":"3PLs","color":"#065F46","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"hive-es","name":"Hive ES","group":"3PLs","color":"#9D174D","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"bring","name":"Bring","group":"3PLs","color":"#059669","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"fnl","name":"FNL","group":"3PLs","color":"#7C3AED","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]},
+{"id":"obl","name":"OBL","group":"3PLs","color":"#92400E","has_velocity":false,"total":0,"in_stock":0,"oos":0,"low":0,"in_stock_pct":0,"oos_pct":0,"low_pct":0,"skus":[]}
+]};
+const ST={
+  healthy:{bg:'var(--gn2)',c:'var(--gn)',bd:'var(--gn3)',label:'In stock'},
+  low:    {bg:'var(--am2)',c:'var(--am)',bd:'var(--am3)',label:'Low ≤ 21d'},
+  oos:    {bg:'var(--rd2)',c:'var(--rd)',bd:'var(--rd3)',label:'Out of stock'},
+};
+const PAGE=35;let activeLoc='network';
+const FS={};D.locations.forEach(l=>{FS[l.id]={q:'',p:0,tab:'all'};});
+
+function fmt(n){return n?Number(n).toLocaleString():'0';}
+function sbadge(s){const st=ST[s];return `<span class="sbadge" style="background:${st.bg};color:${st.c};border-color:${st.bd}">${st.label}</span>`;}
+function ragColor(p){return p>=90?'var(--gn)':p>=75?'var(--am)':'var(--rd)';}
+
+function coverBar(days,status){
+  if(status==='oos')return `<span style="color:var(--rd);font-size:11px;font-weight:800;font-family:var(--fm)">OOS</span>`;
+  if(days===null||days===undefined)return '<span style="color:var(--tx2)">—</span>';
+  const pct=Math.min(days/90*100,100);
+  const color=days<=21?'var(--rd)':days<=45?'var(--am)':'var(--gn)';
+  return `<div style="display:flex;align-items:center;gap:6px"><div style="width:52px;height:4px;background:var(--bd);border-radius:2px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${color};border-radius:2px"></div></div><span style="font-size:11px;font-family:var(--fm);font-weight:700;color:${color}">${Math.round(days)}d</span></div>`;
+}
+
+function inbCell(s){
+  if(!s.inb_units)return '<span style="color:var(--tx2)">—</span>';
+  return `<span class="intag">↑ ${fmt(s.inb_units)}</span>`;
+}
+
+function getTabSKUs(loc,tab){
+  let skus=[...loc.skus];
+  if(tab==='oos')skus=skus.filter(s=>s.status==='oos');
+  else if(tab==='low')skus=skus.filter(s=>s.status==='low');
+  else if(tab==='healthy')skus=skus.filter(s=>s.status==='healthy');
+  else if(tab==='inbound')skus=skus.filter(s=>s.inb_units>0);
+  return skus;
+}
+
+function filtSKUs(locId,tab){
+  const loc=D.locations.find(l=>l.id===locId);
+  const f=FS[locId];let skus=getTabSKUs(loc,tab);
+  if(f.q){const q=f.q.toLowerCase();skus=skus.filter(s=>s.sku.toLowerCase().includes(q)||s.name.toLowerCase().includes(q));}
+  return skus;
+}
+
+function buildSKURow(s,hasVel,rank){
+  return `<tr>
+    <td class="r"><span style="font-size:10px;font-family:var(--fm);color:var(--mu);font-weight:600">${rank}</span></td>
+    <td><span style="font-weight:700;color:var(--ac);font-family:var(--fm);font-size:11px">${s.sku}</span></td>
+    <td class="fw" style="max-width:340px">${s.name.substring(0,55)}${s.name.length>55?'…':''}</td>
+    <td class="r"><span style="font-family:var(--fm);font-size:11px;font-weight:700">${fmt(s.stock)}</span></td>
+    ${hasVel?`<td class="r"><span style="font-family:var(--fm);font-size:11px;font-weight:700;color:${s.sales30>0?'var(--tx)':'var(--tx2)'}">${s.sales30?fmt(s.sales30):'—'}</span></td><td>${coverBar(s.dep30,s.status)}</td>`:''}
+    <td>${inbCell(s)}</td>
+    <td>${sbadge(s.status)}</td>
+  </tr>`;
+}
+
+function renderTable(locId,tab){
+  const loc=D.locations.find(l=>l.id===locId);
+  const f=FS[locId];const skus=filtSKUs(locId,tab);
+  const slice=skus.slice(f.p*PAGE,(f.p+1)*PAGE);
+  const startRank=f.p*PAGE+1;
+  const tb=document.getElementById('tbody_'+locId);
+  if(tb)tb.innerHTML=slice.map((s,i)=>buildSKURow(s,loc.has_velocity,startRank+i)).join('')||'<tr><td colspan="8" class="empty">No SKUs match</td></tr>';
+  const cnt=document.getElementById('fcnt_'+locId);if(cnt)cnt.textContent=skus.length+' SKUs';
+  const pi=document.getElementById('pinfo_'+locId);if(pi)pi.textContent=`Page ${f.p+1} of ${Math.max(1,Math.ceil(skus.length/PAGE))} · ${skus.length} total`;
+  const pr=document.getElementById('prev_'+locId);const nx=document.getElementById('next_'+locId);
+  if(pr)pr.disabled=f.p===0;if(nx)nx.disabled=(f.p+1)*PAGE>=skus.length;
+}
+
+function showLoc(id){
+  activeLoc=id;
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('sbi_'+id)?.classList.add('on');
+  document.getElementById('pnl_'+id)?.classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function showTab(locId,tab,el){
+  FS[locId].tab=tab;FS[locId].p=0;
+  document.querySelectorAll('#pnl_'+locId+' .ltab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderTable(locId,tab);
+}
+
+function setQ(locId,v){FS[locId].q=v;FS[locId].p=0;renderTable(locId,FS[locId].tab);}
+function prevPage(locId){FS[locId].p--;renderTable(locId,FS[locId].tab);}
+function nextPage(locId){FS[locId].p++;renderTable(locId,FS[locId].tab);}
+
+function render(){
+  const groups=[{k:'Amazon',l:'Amazon'},{k:'Hubs',l:'Hubs'},{k:'3PLs',l:'EU 3PLs'}];
+  let sb=`<div class="sb-sec">
+    <div class="sb-grp">Overview</div>
+    <div class="sb-item on" id="sbi_network" onclick="showLoc('network')">
+      <div class="sb-dot" style="background:var(--ac)"></div>
+      <div><div class="sb-name">All locations</div><div class="sb-meta">13 locations · ${D.total_skus} SKUs</div></div>
+    </div>`;
+  groups.forEach(g=>{
+    const locs=D.locations.filter(l=>l.group===g.k);
+    sb+=`<div class="sb-grp">${g.l}</div>`;
+    locs.forEach(l=>{
+      const rc=ragColor(l.in_stock_pct);
+      sb+=`<div class="sb-item" id="sbi_${l.id}" onclick="showLoc('${l.id}')">
+        <div class="sb-dot" style="background:${l.color}"></div>
+        <div style="flex:1"><div class="sb-name">${l.name}</div><div class="sb-meta">${l.in_stock} in stock · ${l.oos} OOS</div></div>
+        <div class="sb-rag" style="background:${rc}"></div>
+      </div>`;
+    });
+  });
+  sb+=`</div>`;
+  document.getElementById('sidebar').innerHTML=sb;
+
+  const netHtml=`<div class="panel on" id="pnl_network">
+    <div style="padding:22px 32px 18px;border-bottom:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.04em">SKU Performance</div>
+        <div style="font-size:11px;font-family:var(--fm);color:var(--tx2);margin-top:4px">312 SKUs · 13 locations · Live data · 17/06/2026</div>
+      </div>
+    </div>
+    ${['Amazon','Hubs','3PLs'].map(g=>{
+      const locs=D.locations.filter(l=>l.group===g);
+      return `<div style="padding:20px 32px 0">
+        <div style="font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx);font-family:var(--fm);margin-bottom:14px;display:flex;align-items:center;gap:12px">${g}<div style="flex:1;height:1px;background:var(--bd)"></div></div>
+        <div class="loc-grid" style="margin-bottom:24px">
+          ${locs.map(l=>{
+            const rc=ragColor(l.in_stock_pct);
+            return `<div class="lc" onclick="showLoc('${l.id}')">
+              <div class="lc-accent" style="background:${l.color}"></div>
+              <div class="lc-body">
+                <div class="lc-top">
+                  <div><div class="lc-name" style="color:${l.color}">${l.name}</div><div class="lc-group">${l.total} SKUs</div></div>
+                  <div class="lc-rag" style="background:${rc}"></div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat-cell">
+                    <div class="stat-pct" style="color:var(--gn)">${l.in_stock_pct}%</div>
+                    <div class="stat-n">${l.in_stock}</div>
+                    <div class="stat-lbl">In stock</div>
+                  </div>
+                  <div class="stat-cell">
+                    <div class="stat-pct" style="color:${l.oos>0?'var(--rd)':'var(--tx2)'}">${l.oos_pct}%</div>
+                    <div class="stat-n">${l.oos}</div>
+                    <div class="stat-lbl">Out of stock</div>
+                  </div>
+                  <div class="stat-cell">
+                    <div class="stat-pct" style="color:${l.low>0?'var(--am)':'var(--tx2)'}">${l.low_pct}%</div>
+                    <div class="stat-n">${l.low}</div>
+                    <div class="stat-lbl">Low ≤ 21d</div>
+                  </div>
+                </div>
+                <div class="lc-prog"><div class="lc-pf" style="width:${l.in_stock_pct}%;background:${rc}"></div></div>
+                <div class="lc-foot"><span>${l.total} SKUs</span><span style="color:${rc};font-weight:700">${l.in_stock_pct}% in stock</span></div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="padding-bottom:60px"></div>
+  </div>`;
+
+  const locHtml=D.locations.map(l=>{
+    const inb=l.skus.filter(s=>s.inb_units>0).length;
+    return `<div class="panel" id="pnl_${l.id}">
+      <div class="loc-hdr">
+        <button class="back-btn" onclick="showLoc('network')">← All locations</button>
+        <div class="loc-hdr-top">
+          <div class="loc-hdr-name" style="color:${l.color}">${l.name}</div>
+          <span class="loc-hdr-badge">${l.group} · ${l.total} SKUs · Live data</span>
+        </div>
+        <div class="loc-stat-strip">
+          <div class="lss" style="border-left-color:var(--gn)">
+            <div class="lss-val" style="color:var(--gn)">${l.in_stock}</div>
+            <div class="lss-pct" style="color:var(--gn)">${l.in_stock_pct}%</div>
+            <div class="lss-lbl">In stock</div>
+          </div>
+          <div class="lss" style="border-left-color:var(--rd)">
+            <div class="lss-val" style="color:${l.oos>0?'var(--rd)':'var(--tx2)'}">${l.oos}</div>
+            <div class="lss-pct" style="color:${l.oos>0?'var(--rd)':'var(--tx2)'}">${l.oos_pct}%</div>
+            <div class="lss-lbl">Out of stock</div>
+          </div>
+          <div class="lss" style="border-left-color:var(--am)">
+            <div class="lss-val" style="color:${l.low>0?'var(--am)':'var(--tx2)'}">${l.low}</div>
+            <div class="lss-pct" style="color:${l.low>0?'var(--am)':'var(--tx2)'}">${l.low_pct}%</div>
+            <div class="lss-lbl">Low ≤ 21 days</div>
+          </div>
+          <div class="lss" style="border-left-color:var(--ac)">
+            <div class="lss-val" style="color:${inb>0?'var(--ac)':'var(--tx2)'}">${inb}</div>
+            <div class="lss-pct" style="color:var(--tx2)">${l.total} total</div>
+            <div class="lss-lbl">SKUs inbound</div>
+          </div>
+        </div>
+      </div>
+      <div class="loc-tabs">
+        <div class="ltab on" onclick="showTab('${l.id}','all',this)">All <span class="lcnt">${l.total}</span></div>
+        <div class="ltab" onclick="showTab('${l.id}','healthy',this)">In stock <span class="lcnt" style="${l.in_stock>0?'background:var(--gn);color:#fff':''}">${l.in_stock}</span></div>
+        <div class="ltab" onclick="showTab('${l.id}','oos',this)">Out of stock <span class="lcnt" style="${l.oos>0?'background:var(--rd);color:#fff':''}">${l.oos}</span></div>
+        <div class="ltab" onclick="showTab('${l.id}','low',this)">Low stock <span class="lcnt" style="${l.low>0?'background:var(--am);color:#fff':''}">${l.low}</span></div>
+        ${inb>0?`<div class="ltab" onclick="showTab('${l.id}','inbound',this)">Inbound <span class="lcnt" style="background:var(--ac);color:#fff">${inb}</span></div>`:''}
+      </div>
+      <div class="content" style="padding-top:18px">
+        <div class="search-row">
+          <div class="search-wrap">
+            <span class="search-ico">⌕</span>
+            <input class="fsrch" type="text" placeholder="Search SKU or product name…" oninput="setQ('${l.id}',this.value)">
+          </div>
+          <span class="fcnt" id="fcnt_${l.id}"></span>
+        </div>
+        <div class="twrap">
+          <table style="min-width:${l.has_velocity?720:540}px">
+            <thead><tr>
+              <th class="r">#</th><th>SKU</th><th>Product</th><th class="r">Available</th>
+              ${l.has_velocity?'<th class="r">Sales 30d</th><th>Days cover</th>':''}
+              <th>Inbound</th><th>Status</th>
+            </tr></thead>
+            <tbody id="tbody_${l.id}"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button onclick="prevPage('${l.id}')" id="prev_${l.id}">← Previous</button>
+          <span id="pinfo_${l.id}" style="flex:1;text-align:center"></span>
+          <button onclick="nextPage('${l.id}')" id="next_${l.id}">Next →</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('main').innerHTML=netHtml+locHtml;
+  D.locations.forEach(l=>renderTable(l.id,'all'));
+}
+
+render();
+</script>
+</body>
+</html>
